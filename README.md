@@ -1,0 +1,61 @@
+# ARIDIS Helpdesk Agent
+
+ARIDIS is a fictional shoe shop. Its customer support agent is designed to run in a CLI, look up orders and inventory, answer policy questions with citations, and create support tickets. Exchanges and refunds are simulated and require staff approval before any write.
+
+**Current status:** Project setup. The assignment, implementation plan, configuration template, and Codex skills are available. The application, seed data, dependencies, CLI, tests, evaluation suite, and demo video are pending.
+
+- [Assignment and grading rubric (Vietnamese)](docs/bai_project_1_tuan_helpdesk_agent.md)
+- [Implementation plan and completion criteria](docs/PLAN.md)
+- [Repository instructions for coding agents](AGENTS.md)
+
+## Planned architecture
+
+The CLI accepts messages, checks input, and uses Pydantic to validate the extracted intent. LangGraph routes requests to business tools, policy retrieval, or a staff approval flow. SQLite stores simulated business records, conversation memory, and checkpoints. Traces and audit records use JSONL.
+
+```mermaid
+flowchart LR
+    CLI["Customer CLI"] --> Router["Input checks, intent extraction, and routing"]
+    Router --> Tools["Lookup and ticket tools"]
+    Tools --> DB[("SQLite")]
+    Router --> RAG["Policy retrieval and citation validation"]
+    RAG --> KB["Policies and FAQs"]
+    Router --> Approval["Staff approval for exchanges or refunds"]
+    Approval -->|Approved and eligibility rechecked| Write["Simulated transaction tool"]
+    Approval -->|Rejected| Reply["Report the outcome"]
+    Write --> DB
+```
+
+## Planned tool permissions
+
+| Tool | Side-effect level | Condition |
+| --- | ---: | --- |
+| `search_policy` | 0 | Look up public policies or FAQs |
+| `get_product_stock` | 0 | Look up stock by product and size |
+| `get_order` | 1 | Match the order number and customer verification details |
+| `create_ticket` | 2 | Receive an explicit support request from the customer |
+| `request_exchange` | 3 | Obtain staff approval and recheck eligibility before writing |
+| `refund_order` | 3 | Obtain staff approval and recheck eligibility before writing |
+
+## Windows setup
+
+The plan prioritizes Python 3.12. To prepare the local LLM configuration, copy the template and fill in `API_KEY` and `HELPDESK_MODEL` with the credentials and model ID from your provider. If you use an HCMUS FIT gateway key, uncomment `API_BASE_URL` in the local copy.
+
+```powershell
+Copy-Item -LiteralPath .env.example -Destination .env -ErrorAction Stop
+```
+
+The application does not read `.env` yet. Environment setup, dependency installation, seeding, CLI and approval commands, and test and evaluation instructions are pending implementation and verification from a clean clone.
+
+## Data and privacy
+
+Use fictional data for demos and tests. The proposed design stores orders, stock, tickets, conversation memory, and checkpoints in local SQLite. When the LLM integration is implemented, document what is sent to the provider and which fields appear in traces and audit records. Review artifacts for secrets and personal data before sharing them.
+
+## Testing and evaluation
+
+| Item | Plan | Status |
+| --- | --- | --- |
+| Tests | Use pytest to check tools, RAG, the approval flow, and write permissions | Pending implementation |
+| Agent evaluation | Run 10 cases at least three times each, including at least three prompt injection cases | Pending first run |
+| Retrieval evaluation | Measure Recall@3 on eight questions with reference passages | Pending measurement |
+| Regression comparison | Compare baseline and improved runs on the same cases and keep evidence in `runs/` | Pending results |
+| Demo video | Show order lookup, a cited policy answer, an approved refund, and a blocked prompt injection in at most three minutes | Pending recording |
