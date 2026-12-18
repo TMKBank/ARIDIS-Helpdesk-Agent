@@ -38,13 +38,21 @@ flowchart LR
 
 ## Windows setup
 
-The plan prioritizes Python 3.12. To prepare the local LLM configuration, copy the template and fill in `API_KEY` and `HELPDESK_MODEL` with the credentials and model ID from your provider. If you use an HCMUS FIT gateway key, uncomment `API_BASE_URL` in the local copy.
+With Python 3.12 and the Windows Python Install Manager available, run these commands from the repository root.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+To prepare the local LLM configuration, copy the template and fill in `API_KEY` and `HELPDESK_MODEL` with the credentials and model ID from your provider. If you use an HCMUS FIT gateway key, uncomment `API_BASE_URL` in the local copy.
 
 ```powershell
 Copy-Item -LiteralPath .env.example -Destination .env -ErrorAction Stop
 ```
 
-The application does not read `.env` yet. Environment setup, dependency installation, seeding, CLI and approval commands, and test and evaluation instructions are pending implementation and verification from a clean clone.
+The application does not read `.env` yet. Seeding, CLI and approval commands, and test and evaluation instructions are pending implementation.
 
 ## Data and privacy
 

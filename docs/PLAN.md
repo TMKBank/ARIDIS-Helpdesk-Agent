@@ -13,7 +13,7 @@
 | Interface | CLI |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 and HD-002 verified and complete. |
+| Plan status | HD-001 through HD-003 verified and complete. |
 
 ### Implementation principles
 

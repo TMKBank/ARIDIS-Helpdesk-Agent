@@ -1,0 +1,6 @@
+langgraph
+pydantic
+langgraph-checkpoint-sqlite
+openai
+scikit-learn
+pytest
