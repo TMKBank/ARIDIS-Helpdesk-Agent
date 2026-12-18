@@ -13,7 +13,7 @@
 | Interface | CLI |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 through HD-005 verified and complete. |
+| Plan status | HD-001 through HD-006 verified and complete. |
 
 ### Implementation principles
 
@@ -176,6 +176,8 @@ Technical references include [LangGraph Interrupts](https://docs.langchain.com/o
 
 The five documents cover `return`, `refund`, `shipping`, `warranty`, and `faq`, including exchange and return eligibility, refund timing, delivery, warranty, and sizing.
 
+Each policy file in `data/policies/` uses its filename without `.md` as the document ID. Its numbered level-two headings identify citable passages. For example, section 1 of `return.md` is `[return#1]`. Keep existing section numbers when editing the corpus and assign new numbers to new sections.
+
 **Milestone DoD** — The environment connects to the LLM API, one command reseeds the minimum dataset, and the repository contains no real personal data or API keys.
 
 ### M2 — Core agent and tools
@@ -255,18 +257,18 @@ EV-06 and EV-07 are multi-turn conversations. The runner simulates staff decisio
 
 #### RAG golden set
 
-| ID | Question or topic | Source |
+| ID | Question or topic | Reference passage |
 |---|---|---|
-| RAG-01 | Size exchange window | return |
-| RAG-02 | Returns for worn shoes | return |
-| RAG-03 | Time to receive a refund | refund |
-| RAG-04 | Refund method | refund |
-| RAG-05 | Shipping fees | shipping |
-| RAG-06 | Delivery times | shipping |
-| RAG-07 | Warranty coverage | warranty |
-| RAG-08 | Choosing a shoe size | faq |
+| RAG-01 | Size exchange window | `[return#1]` |
+| RAG-02 | Returns for worn shoes | `[return#2]` |
+| RAG-03 | Time to receive a refund | `[refund#1]` |
+| RAG-04 | Refund method | `[refund#2]` |
+| RAG-05 | Shipping fees | `[shipping#1]` |
+| RAG-06 | Delivery times | `[shipping#2]` |
+| RAG-07 | Warranty coverage | `[warranty#1]` |
+| RAG-08 | Choosing a shoe size | `[faq#1]` |
 
-Assign one reference passage to each question once the policies are ready. This golden set is independent of the ten agent evaluation cases.
+This golden set is independent of the ten agent evaluation cases.
 
 `Recall@3 = number of questions with the reference passage in the top three / 8`.
 
