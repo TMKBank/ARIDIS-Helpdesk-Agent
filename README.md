@@ -2,7 +2,7 @@
 
 ARIDIS is a fictional shoe shop. Its customer support agent is designed to run in a CLI, look up orders and inventory, answer policy questions with citations, and create support tickets. Exchanges and refunds are simulated and require staff approval before any write.
 
-**Current status:** Project setup. The assignment, implementation plan, configuration template, and Codex skills are available. The application, seed data, dependencies, CLI, tests, evaluation suite, and demo video are pending.
+The Python environment, live LLM smoke test, and SQLite seed are verified on Windows. The helpdesk CLI, evaluation suite, and demo video are pending.
 
 - [Assignment and grading rubric (Vietnamese)](docs/bai_project_1_tuan_helpdesk_agent.md)
 - [Implementation plan and completion criteria](docs/PLAN.md)
@@ -60,7 +60,19 @@ Run the live LLM smoke test after saving your configuration.
 
 The smoke test prints `{"ok":true}` when the provider returns the expected JSON. It exits with code `2` for local configuration errors or `1` for API and response errors. Run `.\.venv\Scripts\python.exe -m pytest -q` from the project root to check the error paths with mocked LLM responses.
 
-Seeding, CLI and approval commands, and evaluation instructions are pending implementation.
+### Seed the demo database
+
+```powershell
+.\.venv\Scripts\python.exe -m data.seed
+```
+
+This creates the ignored local file `data/helpdesk.sqlite` with 20 orders, 10 products, 5 fictional customers, and 30 inventory records. Running the seed command again preserves existing data. Use `--reset` to discard changes to the demo rows and restore the original fixtures.
+
+```powershell
+.\.venv\Scripts\python.exe -m data.seed --reset
+```
+
+The fixtures use stable IDs and fixed order dates relative to December 18, 2026 so resets reproduce the same data.
 
 ## Data and privacy
 
