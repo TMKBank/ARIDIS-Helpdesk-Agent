@@ -4,3 +4,4 @@ langgraph-checkpoint-sqlite
 openai
 scikit-learn
 pytest
+python-dotenv

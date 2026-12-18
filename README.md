@@ -52,7 +52,15 @@ To prepare the local LLM configuration, copy the template and fill in `API_KEY` 
 Copy-Item -LiteralPath .env.example -Destination .env -ErrorAction Stop
 ```
 
-The application does not read `.env` yet. Seeding, CLI and approval commands, and test and evaluation instructions are pending implementation.
+Run the live LLM smoke test after saving your configuration.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.llm_smoke
+```
+
+The smoke test prints `{"ok":true}` when the provider returns the expected JSON. It exits with code `2` for local configuration errors or `1` for API and response errors. Run `.\.venv\Scripts\python.exe -m pytest -q` from the project root to check the error paths with mocked LLM responses.
+
+Seeding, CLI and approval commands, and evaluation instructions are pending implementation.
 
 ## Data and privacy
 
