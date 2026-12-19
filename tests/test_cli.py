@@ -559,6 +559,26 @@ def test_cli_ticket_requires_explicit_request_with_issue(configured_graph, capsy
         assert connection.execute("SELECT COUNT(*) FROM tickets").fetchone() == (0,)
 
 
+@pytest.mark.parametrize(
+    ("message", "intent"),
+    [
+        ("Tạo phiếu hỗ trợ về đơn hàng có mất phí không?", "unknown"),
+        ("Tao phieu ho tro ve don hang co mat phi khong", "create_ticket"),
+        ("Tạo phiếu hỗ trợ: Giày bị rách. Thôi, đừng tạo nữa.", "create_ticket"),
+        ("Tao phieu ho tro: Toi doi y, khong can nua.", "unknown"),
+    ],
+)
+def test_ticket_question_or_withdrawal_never_writes(configured_graph, tmp_path, message, intent):
+    graph, request = configured_graph
+    request.return_value.choices = [Mock(message=Mock(content=json.dumps({"intent": intent})))]
+
+    assert cli.main([message]) == 0
+    _, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    assert audit == []
+    with open_database(cli.DEFAULT_DATABASE, read_only=True) as db:
+        assert db.execute("SELECT COUNT(*) FROM tickets").fetchone() == (0,)
+
+
 REFUND_TIMING = "Bạn có thể nhận được tiền hoàn trong vòng 5–10 ngày làm việc sau khi nhân viên ARIDIS phê duyệt."
 
 
@@ -953,6 +973,30 @@ def test_remembered_order_still_requires_a_fresh_phone_number(configured_graph, 
     facts = load_facts(database, customer_id)
     assert set(facts) == {"order_number"}
     assert facts["order_number"].source == "get_order"
+
+
+def test_corrected_phone_uses_latest_order_for_same_customer(configured_graph, capsys):
+    _, request = configured_graph
+    customer = ["--customer-id", f"demo-{uuid4()}"]
+    request.side_effect = [
+        Mock(choices=[Mock(message=Mock(content=json.dumps(payload)))])
+        for payload in [
+            {"intent": "order_lookup", "order_number": "ORD-0001"},
+            {"intent": "order_lookup", "order_number": "ORD-0002", "phone_number": "+12025550102"},
+            {"intent": "unknown"},
+            {"intent": "unknown"},
+        ]
+    ]
+    assert cli.main([*customer, "Tra đơn ORD-0001."]) == 0
+    assert cli.main([*customer, "Tra đơn ORD-0002, số +12025550102."]) == 1
+    assert "kiểm tra mã đơn hàng và số điện thoại" in capsys.readouterr().err
+    facts = load_facts(cli.DEFAULT_DATABASE, customer[1])
+    assert set(facts) == {"order_number"}
+    assert (facts["order_number"].value, facts["order_number"].source) == ("ORD-0002", "customer_message")
+    assert cli.main(["--customer-id", f"demo-{uuid4()}", "+12025550101"]) == 0
+    assert "cung cấp mã đơn hàng và số điện thoại" in capsys.readouterr().out
+    assert cli.main([*customer, "+12025550101"]) == 0
+    assert "Đơn hàng ORD-0002 đã được gửi đi." in capsys.readouterr().out
 
 
 BUSINESS_CASE_IDS = [f"EV-{number:02}" for number in range(1, 8)]

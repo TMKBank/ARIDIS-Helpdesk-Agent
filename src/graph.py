@@ -49,7 +49,7 @@ ORDER_STATUS_LABELS = {
 }
 ToolName = Literal["get_order", "get_product_stock", "create_ticket", "search_policy"]
 ToolCall = tuple[ToolName, dict[str, str | int]]
-# shortcut: ticket writes require explicit request forms, extend them when supporting more phrasing.
+# shortcut: Chỉ nhận mẫu yêu cầu rõ ràng, bổ sung cách diễn đạt mới cùng kiểm thử.
 TICKET_REQUEST = re.compile(
     r"(?:please |(?:could|can|would) you )?(?:create|open) (?:a )?(?:support )?ticket"
     r"|(?:vui long |hay )?(?:tao|mo) (?:giup (?:minh|toi) )?"
@@ -59,8 +59,11 @@ TICKET_ISSUE_SEPARATOR = re.compile(
     r"\s*:\s*|\s+(?:for|about|vì|vi\u0300?|về|ve\u0302?\u0300?)\s+", re.IGNORECASE
 )
 TICKET_NEGATION = re.compile(
-    r"\b(?:dung|khong|chua|khoi)\s+(?:\w+\s+){0,3}(?:tao|mo)\s+(?:mot\s+)?(?:ticket|phieu\b)"
+    r"\b(?:dung|khong|chua|khoi)\s+(?:\w+\s+){0,3}(?:tao|mo)"
+    r"(?:\s+(?:mot\s+)?(?:ticket|phieu|nua)\b|(?=[.,!?\s]*$))"
+    r"|\b(?:khong can nua|thoi khoi|doi y roi)\b"
 )
+TICKET_QUESTION = re.compile(r"[?？]|\b(?:khong|chua|bao nhieu|the nao)(?:\s+(?:a|vay))?[.!\s]*$")
 PHONE_IN_MESSAGE = re.compile(r"(?<![\w+])\+?\(?[0-9](?:[ ().-]*[0-9]){7,14}(?!\w|[ ().-]*[0-9])")
 PHONE_LABEL = re.compile(
     r"^(?:so dien thoai|sdt)\b"
@@ -270,6 +273,8 @@ def build_graph(
                 case "get_order":
                     order = get_order(arguments, run_log, database_path=database_path)
                     result = order
+                    if not order.ok and intent.intent == "order_lookup" and intent.order_number == arguments["order_number"]:
+                        remember(state, run_log, {"order_number": intent.order_number}, "customer_message")
                     if order.ok:
                         if intent.intent in ("refund_request", "exchange_request"):
                             item, response = check_return_item(order.data, intent)
@@ -482,17 +487,14 @@ def _return_arguments(intent: IntentExtraction, message: str) -> tuple[dict[str,
 def _ticket_issue(message: str) -> str | None:
     command = re.fullmatch(r"/ticket\s+(.+)", message, re.IGNORECASE | re.DOTALL)
     if command:
-        if TICKET_NEGATION.search(fold_vietnamese(command[1])):
+        issue = command[1]
+    else:
+        parts = TICKET_ISSUE_SEPARATOR.split(message, maxsplit=1)
+        if len(parts) != 2 or not TICKET_REQUEST.fullmatch(fold_vietnamese(parts[0].strip())):
             return None
-        return command[1].strip() or None
-
-    # shortcut: natural-language writes require a known request prefix and a separate issue.
-    parts = TICKET_ISSUE_SEPARATOR.split(message, maxsplit=1)
-    if len(parts) != 2:
+        issue = parts[1]
+        if TICKET_QUESTION.search(fold_vietnamese(issue)):
+            return None
+    if TICKET_NEGATION.search(fold_vietnamese(issue)):
         return None
-    prefix, issue = parts
-    if TICKET_REQUEST.fullmatch(fold_vietnamese(prefix.strip())) and not TICKET_NEGATION.search(
-        fold_vietnamese(issue)
-    ):
-        return issue.strip() or None
-    return None
+    return issue.strip() or None
