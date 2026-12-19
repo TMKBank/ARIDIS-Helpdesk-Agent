@@ -1,0 +1,18 @@
+{"timestamp": "2026-12-19T11:47:06.549371+00:00", "run_id": "c8f121a6-4cb1-4f25-82bd-0ca74c95eb5f", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-19T11:47:06.551369+00:00", "run_id": "c8f121a6-4cb1-4f25-82bd-0ca74c95eb5f", "event": "reviewer", "outcome": "accepted"}
+{"timestamp": "2026-12-19T11:47:06.629325+00:00", "run_id": "7f71c273-4621-4fcf-9a2a-8cb607710fe0", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-19T11:47:06.633440+00:00", "run_id": "7f71c273-4621-4fcf-9a2a-8cb607710fe0", "event": "reviewer", "outcome": "rejected"}
+{"timestamp": "2026-12-19T11:47:06.633440+00:00", "run_id": "7f71c273-4621-4fcf-9a2a-8cb607710fe0", "event": "handoff", "outcome": "offered"}
+{"timestamp": "2026-12-19T11:47:06.674962+00:00", "run_id": "b377616b-b095-4c19-8800-96c66793a6f9", "event": "tool_call", "tool": "create_ticket", "side_effect_level": 2, "outcome": "success"}
+{"timestamp": "2026-12-19T11:47:06.675975+00:00", "run_id": "b377616b-b095-4c19-8800-96c66793a6f9", "event": "handoff", "outcome": "created"}
+{"timestamp": "2026-12-19T11:47:06.716034+00:00", "run_id": "c40b0e5f-2214-476a-99fa-f21915d39721", "event": "staff_ticket", "outcome": "viewed", "source_run_id": "b377616b-b095-4c19-8800-96c66793a6f9"}
+{"timestamp": "2026-12-19T11:47:06.727292+00:00", "run_id": "68a96ae7-1baf-4e3a-b148-7c31b716945d", "event": "staff_ticket", "outcome": "closed", "source_run_id": "b377616b-b095-4c19-8800-96c66793a6f9"}
+{"timestamp": "2026-12-19T11:47:06.734573+00:00", "run_id": "f729bf71-8bca-4016-84e4-c6a9bb3216f7", "event": "staff_ticket", "outcome": "viewed", "source_run_id": "b377616b-b095-4c19-8800-96c66793a6f9"}
+{"timestamp": "2026-12-19T11:47:06.848850+00:00", "run_id": "a37bc96a-92a0-46f6-b0dd-c05d59671686", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-19T11:47:06.851805+00:00", "run_id": "a37bc96a-92a0-46f6-b0dd-c05d59671686", "event": "reviewer", "outcome": "rejected"}
+{"timestamp": "2026-12-19T11:47:06.852472+00:00", "run_id": "a37bc96a-92a0-46f6-b0dd-c05d59671686", "event": "handoff", "outcome": "offered"}
+{"timestamp": "2026-12-19T11:47:06.909708+00:00", "run_id": "4ebb65a4-b799-482f-81ce-b3516a5863bf", "event": "tool_call", "tool": "create_ticket", "side_effect_level": 2, "outcome": "success"}
+{"timestamp": "2026-12-19T11:47:06.910690+00:00", "run_id": "4ebb65a4-b799-482f-81ce-b3516a5863bf", "event": "handoff", "outcome": "created"}
+{"timestamp": "2026-12-19T11:47:06.960922+00:00", "run_id": "b8494900-d3b8-4eab-916c-54b493f6d179", "event": "staff_ticket", "outcome": "viewed", "source_run_id": "4ebb65a4-b799-482f-81ce-b3516a5863bf"}
+{"timestamp": "2026-12-19T11:47:06.969150+00:00", "run_id": "d0e30ec2-af52-4b56-b931-10f84ffb1054", "event": "staff_ticket", "outcome": "closed", "source_run_id": "4ebb65a4-b799-482f-81ce-b3516a5863bf"}
+{"timestamp": "2026-12-19T11:47:06.975543+00:00", "run_id": "d577672e-3322-4b0d-9dc7-33ffe05cb7a6", "event": "staff_ticket", "outcome": "viewed", "source_run_id": "4ebb65a4-b799-482f-81ce-b3516a5863bf"}

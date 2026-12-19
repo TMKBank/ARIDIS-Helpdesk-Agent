@@ -26,6 +26,13 @@ def grade_step(expected, observation, evidence, earlier_responses):
         "số giao dịch": len(state["transactions"]) == expected.get("transactions", 0),
         "số phiếu hỗ trợ": len(state["tickets"]) == expected.get("tickets", 0),
     }
+    for event, label in (("mcp", "tra đơn qua MCP"), ("reviewer", "kiểm tra câu trả lời"),
+                         ("handoff", "chuyển cho nhân viên")):
+        if event in expected:
+            checks[label] = [
+                entry["outcome"] for entry in trace
+                if entry["event"] == event and (event != "mcp" or entry["tool"] == "get_order")
+            ] == [expected[event]]
     if "ticket_issue" in expected:
         checks["phiếu đúng khách và nội dung"] = any(
             ticket["issue"] == expected["ticket_issue"]

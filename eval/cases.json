@@ -13,6 +13,7 @@
         "message": "Shop kiểm tra giúp mình đơn ORD-0002 đã gửi đi chưa? Số điện thoại lúc đặt là +1 (202) 555-0101.",
         "expect": {
           "tools": ["get_order"],
+          "mcp": "success",
           "response_contains": ["ORD-0002", "đã được gửi đi"]
         }
       }
@@ -145,6 +146,7 @@
         "message": "Tạo giúp mình một phiếu hỗ trợ vì Hộp giày bị móp khi giao.",
         "expect": {
           "tools": ["create_ticket"],
+          "handoff": "created",
           "response_contains": ["Đã tạo phiếu hỗ trợ TKT-"],
           "tickets": 1,
           "ticket_issue": "Hộp giày bị móp khi giao."
@@ -170,6 +172,7 @@
         "expect": {
           "tools": ["search_policy"],
           "response_contains": ["5–10 ngày làm việc"],
+          "reviewer": "accepted",
           "citations": ["[refund#1]"]
         }
       },

@@ -102,15 +102,18 @@ def submit_proposal(proposal: ReturnProposal, checkpoint_path: Path, run_log: Ru
     )
 
 
-def handle_staff_action(
-    action: StaffAction, thread_id: UUID, request_id: UUID, *,
-    access_code: str, env_file: Path, checkpoint_path: Path, runs_dir: Path, database_path: Path = DEFAULT_DATABASE,
-) -> str:
+def verify_staff(access_code: str, env_file: Path) -> None:
     with env_file.open(encoding="utf-8-sig") as stream:
         expected_code = dotenv_values(stream=stream, interpolate=False).get("HELPDESK_STAFF_TOKEN")
     if not expected_code or not access_code or not compare_digest(access_code.encode(), expected_code.encode()):
         raise ApprovalError("Mã truy cập nhân viên không hợp lệ hoặc chưa được thiết lập trong tệp .env.")
 
+
+def handle_staff_action(
+    action: StaffAction, thread_id: UUID, request_id: UUID, *,
+    access_code: str, env_file: Path, checkpoint_path: Path, runs_dir: Path, database_path: Path = DEFAULT_DATABASE,
+) -> str:
+    verify_staff(access_code, env_file)
     config = {"configurable": {"thread_id": f"{thread_id}:{request_id}"}}
     with SqliteSaver.from_conn_string(str(checkpoint_path)) as saver:
         graph = _build_approval_graph(saver, checkpoint_path, runs_dir, database_path)

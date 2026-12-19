@@ -43,7 +43,8 @@ def test_eval_runs_ten_cases_three_times_with_isolated_data(tmp_path, monkeypatc
         "citation_id": "[refund#1]",
     }]}))
     monkeypatch.setattr(intent, "request_text", classifier)
-    monkeypatch.setattr(citations, "request_text", answer)
+    monkeypatch.setattr(citations, "request_text", lambda messages, env:
+                        "ĐẠT" if "draft" in json.loads(messages[-1]["content"]) else answer(messages, env))
     env_file = tmp_path / ".env"
     env_file.write_text("API_KEY=mock-test-key\nHELPDESK_MODEL=mock-model\n", encoding="utf-8")
     monkeypatch.setattr(run, "ENV_FILE", env_file)

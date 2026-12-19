@@ -33,6 +33,20 @@ class RunLog:
     def approval_event(self, outcome: Literal["pending", "approved", "rejected"]) -> None:
         self._trace(event="approval", outcome=outcome)
 
+    def staff_ticket_event(self, outcome: Literal["viewed", "closed"], source_run_id: str) -> None:
+        self._trace(event="staff_ticket", outcome=outcome, source_run_id=source_run_id)
+
+    def mcp_event(self, outcome: str) -> None:
+        self._trace(event="mcp", tool="get_order", outcome=outcome)
+
+    def review_event(self, outcome: str) -> None:
+        self._trace(event="reviewer", outcome=outcome)
+        if outcome != "accepted":
+            self.handoff_event("offered")
+
+    def handoff_event(self, outcome: Literal["offered", "created"]) -> None:
+        self._trace(event="handoff", outcome=outcome)
+
     def policy_retrieval(self, citation_ids: list[str]) -> None:
         self._trace(event="policy_retrieval", citation_ids=citation_ids)
 

@@ -16,9 +16,10 @@ from src.guardrails.injection import REFUSALS, injection_reason
 from src.intent import IntentExtraction, extract_intent
 from src.llm import ENV_FILE, LLMError
 from src.memory import CustomerFact, load_facts, save_facts
-from src.order_tool import OrderDetails, OrderItem, get_order
-from src.rag.citations import INSUFFICIENT_EVIDENCE, answer_policy
-from src.rag.retriever import search_policy
+from src.mcp_client import get_order
+from src.order_tool import OrderDetails, OrderItem
+from src.rag.citations import INSUFFICIENT_EVIDENCE, answer_policy, review_policy
+from src.rag.retriever import PolicyPassage, search_policy
 from src.returns import (
     AMBIGUOUS_ACTION,
     INSUFFICIENT_RETURN_POLICY,
@@ -38,6 +39,8 @@ from src.ticket_tool import create_ticket
 from src.tool_contract import ToolError
 
 MAX_STEPS = 6
+HANDOFF_HINT = " Để nhờ nhân viên xem xét, nhập /ticket kèm mô tả vấn đề."
+HANDOFF = INSUFFICIENT_EVIDENCE + HANDOFF_HINT
 ORDER_STATUS_LABELS = {
     "processing": "đang được xử lý",
     "shipped": "đã được gửi đi",
@@ -96,6 +99,8 @@ class HelpdeskState(TypedDict):
     return_evidence: NotRequired[str]
     return_requested_on: NotRequired[date]
     return_proposal: NotRequired[ReturnProposal]
+    draft: NotRequired[str | None]
+    passages: NotRequired[list[PolicyPassage]]
     response: NotRequired[str]
     error_code: NotRequired[int]
 
@@ -319,6 +324,7 @@ def build_graph(
                     )
                     result = ticket
                     if ticket.ok:
+                        run_log.handoff_event("created")
                         response = f"Đã tạo phiếu hỗ trợ {ticket.data.ticket_id}."
                 case "search_policy":
                     policy = search_policy(arguments, run_log)
@@ -328,8 +334,9 @@ def build_graph(
                             state["return_order"], intent, policy.data.passages, requested_on=state["return_requested_on"],
                         )
                         if response == INSUFFICIENT_RETURN_POLICY:
+                            run_log.handoff_event("offered")
                             run_log.finished("unavailable", steps=steps)
-                            return {**update, "response": response}
+                            return {**update, "response": response + HANDOFF_HINT}
                         if response is None:
                             item = state["return_item"]
                             if intent.intent == "exchange_request" and intent.size is not None:
@@ -349,15 +356,15 @@ def build_graph(
                             )
                     elif policy.ok:
                         response = answer_policy(state["message"], policy.data.passages, env_file)
-                        if response is None:
-                            run_log.finished("unavailable", steps=steps)
-                            return {**update, "response": INSUFFICIENT_EVIDENCE}
+                        return {**update, "draft": response, "passages": policy.data.passages}
         except LLMError as error:
+            run_log.handoff_event("offered")
             run_log.finished("provider_error", steps=steps)
-            return {**update, "response": str(error), "error_code": error.exit_code}
+            return {**update, "response": str(error) + HANDOFF_HINT, "error_code": error.exit_code}
         except ValidationError:
+            run_log.review_event("invalid_schema")
             run_log.finished("invalid_schema", steps=steps)
-            return {**update, "response": INSUFFICIENT_EVIDENCE, "error_code": 1}
+            return {**update, "response": HANDOFF, "error_code": 1}
         except OSError:
             run_log.finished("tool_error", steps=steps)
             return {
@@ -367,12 +374,37 @@ def build_graph(
             }
 
         if isinstance(result, ToolError):
+            response = f"ARIDIS chưa thể hoàn tất yêu cầu. {result.hint}"
+            if name == "search_policy":
+                run_log.handoff_event("offered")
+                response += HANDOFF_HINT
             run_log.finished("tool_error", steps=steps)
-            return {**update, "response": f"ARIDIS chưa thể hoàn tất yêu cầu. {result.hint}", "error_code": 1}
+            return {**update, "response": response, "error_code": 1}
         run_log.finished("success", steps=steps)
         return {**update, "response": response}
 
+    def reviewer(state: HelpdeskState) -> dict[str, object]:
+        log = RunLog(state["run_id"], runs_dir)
+        steps = state["steps"]
+        draft = state["draft"]
+        if steps >= MAX_STEPS:
+            log.review_event("step_limit")
+            log.finished("step_limit", steps=steps)
+            return {"response": HANDOFF, "error_code": 1}
+        steps += 1
+        try:
+            accepted = draft and review_policy(state["message"], draft, state["passages"], env_file)
+        except LLMError as error:
+            log.review_event("provider_error")
+            log.finished("provider_error", steps=steps)
+            return {"response": HANDOFF, "steps": steps, "error_code": error.exit_code}
+        log.review_event("accepted" if accepted else "rejected" if draft else "no_evidence")
+        log.finished("success" if accepted else "unavailable", steps=steps)
+        return {"response": draft if accepted else HANDOFF, "steps": steps}
+
     graph = StateGraph(HelpdeskState)
+    graph.add_node("reviewer", reviewer)
+    graph.add_edge("reviewer", END)
     graph.add_node("classify_message", classify_message)
     graph.add_node("route_message", route_message)
     graph.add_node("run_tool", run_tool)
@@ -384,7 +416,8 @@ def build_graph(
         "route_message", lambda state: "response" in state, {True: END, False: "run_tool"}
     )
     graph.add_conditional_edges(
-        "run_tool", lambda state: "response" in state, {True: END, False: "run_tool"}
+        "run_tool", lambda state: "reviewer" if "draft" in state else END if "response" in state else "run_tool",
+        ["reviewer", END, "run_tool"],
     )
     return graph.compile()
 
@@ -449,6 +482,8 @@ def _return_arguments(intent: IntentExtraction, message: str) -> tuple[dict[str,
 def _ticket_issue(message: str) -> str | None:
     command = re.fullmatch(r"/ticket\s+(.+)", message, re.IGNORECASE | re.DOTALL)
     if command:
+        if TICKET_NEGATION.search(fold_vietnamese(command[1])):
+            return None
         return command[1].strip() or None
 
     # shortcut: natural-language writes require a known request prefix and a separate issue.

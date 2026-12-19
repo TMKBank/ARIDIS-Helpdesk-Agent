@@ -28,6 +28,12 @@ def configured_graph(tmp_path, monkeypatch):
         "API_KEY=mock-only-key\nHELPDESK_MODEL=mock-model\nHELPDESK_STAFF_TOKEN=mock-staff-token\n",
         encoding="utf-8",
     )
+    def mock_policy_request(messages, env):
+        if "draft" in json.loads(messages[-1]["content"]):
+            return "ĐẠT"
+        return llm.request_text(messages, env)
+
+    monkeypatch.setattr("src.rag.citations.request_text", mock_policy_request)
     client = MagicMock()
     monkeypatch.setattr(llm, "OpenAI", client)
     request = client.return_value.__enter__.return_value.chat.completions.create
@@ -341,7 +347,10 @@ def test_cli_stops_unconfirmed_returns(
     assert expected in response
     if expected == "xem xét bảo hành":
         assert "[warranty#2]" in response
-    _, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    if missing_policy:
+        assert "/ticket" in response
+        assert trace[-2]["event"] == "handoff" and trace[-2]["outcome"] == "offered"
     assert tuple(record["tool"] for record in audit) == tools
 
 
@@ -534,6 +543,8 @@ def test_staff_cannot_overwrite_a_concurrent_decision(configured_graph, tmp_path
         "Tao phieu ho tro: Hop giay bi mop, nhung dung tao phieu.",
         "Tạo phiếu hỗ trợ:",
         "Tao phieu ho tro",
+        "/ticket Hộp bị móp, nhưng đừng tạo phiếu.",
+        "/ticket Dung tao phieu ho tro.",
     ],
 )
 def test_cli_ticket_requires_explicit_request_with_issue(configured_graph, capsys, tmp_path, message):
@@ -683,7 +694,7 @@ def test_cli_delivers_only_cited_policy_evidence(configured_graph, capsys, tmp_p
     if accepted:
         assert output.splitlines() == [f"{claim['text']} {claim['citation_id']}" for claim in answer["claims"]]
     else:
-        assert output == "ARIDIS chưa có đủ thông tin trong chính sách để trả lời câu hỏi này."
+        assert "chưa có đủ thông tin" in output and "/ticket" in output
     messages = request.call_args.kwargs["messages"]
     assert "Chép nguyên văn từng câu" in messages[0]["content"]
     payload = json.loads(messages[-1]["content"])
@@ -693,7 +704,7 @@ def test_cli_delivers_only_cited_policy_evidence(configured_graph, capsys, tmp_p
     trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
     assert [(record["tool"], record["outcome"]) for record in audit] == [("search_policy", "success")]
     assert trace[-1]["outcome"] == ("success" if accepted else "unavailable")
-    assert trace[-1]["steps"] == 2
+    assert trace[-1]["steps"] == 3
     assert REFUND_TIMING not in str(trace + audit)
 
 
@@ -1015,3 +1026,99 @@ def test_policy_ranking_applies_to_customer_and_staff_rechecks(configured_graph,
 
     assert trial["passed"], trial["steps"]
     assert ranker.call_count == 4
+
+
+@pytest.mark.parametrize("verdict", ["ĐẠT", "LOẠI", "không rõ"])
+def test_review_and_handoff(configured_graph, monkeypatch, tmp_path, capsys, verdict):
+    graph, request = configured_graph
+    request.return_value.choices = [Mock(message=Mock(content='{"intent":"policy_question"}'))]
+    draft = {"claims": [{"text": REFUND_TIMING, "citation_id": "[refund#1]"}]}
+    provider = Mock(side_effect=[json.dumps(draft), verdict])
+    monkeypatch.setattr("src.rag.citations.request_text", provider)
+    question = "Thời gian hoàn tiền?" if verdict == "ĐẠT" else "Hoan tien qua phuong thuc nao va trong bao lau?"
+    assert cli.main([question]) == 0
+    output = capsys.readouterr().out
+    trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    payload = json.loads(provider.call_args.args[0][-1]["content"])
+    assert REFUND_TIMING in payload["draft"] and REFUND_TIMING in payload["evidence"]["[refund#1]"]
+    assert [entry["tool"] for entry in audit] == ["search_policy"]
+    if verdict == "ĐẠT":
+        assert REFUND_TIMING in output and trace[-2]["outcome"] == "accepted"
+        return
+    assert "/ticket" in output and REFUND_TIMING not in output
+    assert [entry["outcome"] for entry in trace[-3:-1]] == ["rejected", "offered"]
+    with open_database(cli.DEFAULT_DATABASE) as db:
+        assert not db.execute("SELECT * FROM tickets").fetchall()
+    request.return_value.choices = [Mock(message=Mock(content='{"intent":"create_ticket"}'))]
+    customer_id = graph.invoke.call_args.args[0]["customer_id"]
+    assert cli.main(["--customer-id", customer_id, "/ticket " + question]) == 0
+    trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    assert trace[-2]["event"] == "handoff" and trace[-2]["outcome"] == "created"
+    assert audit[-1]["tool"] == "create_ticket" and audit[-1]["outcome"] == "success"
+    with open_database(cli.DEFAULT_DATABASE) as db:
+        ticket_id, issue = db.execute(
+            "SELECT ticket_id, issue FROM tickets WHERE customer_id = ?", (customer_id,)
+        ).fetchone()
+    assert issue == question
+    capsys.readouterr()
+    monkeypatch.setattr(cli, "getpass", Mock(side_effect=["sai", "mock-staff-token", "mock-staff-token", "mock-staff-token"]))
+    args = ["--ticket-id", ticket_id, "--staff"]
+    assert cli.main(args + ["dong-phieu"]) == 1
+    assert question not in capsys.readouterr().out
+    for action, status in [("xem-phieu", "Chờ xử lý"), ("dong-phieu", "Đã xử lý"), ("xem-phieu", "Đã xử lý")]:
+        assert cli.main(args + [action]) == 0
+        output = capsys.readouterr().out
+        assert question in output and status in output
+        assert "\nNội dung khách gửi:" in output
+    actions = [
+        json.loads(line) for path in cli.DEFAULT_RUNS_DIR.glob("*/trace.jsonl")
+        for line in path.read_text(encoding="utf-8").splitlines() if '"staff_ticket"' in line
+    ]
+    assert sorted(e["outcome"] for e in actions) == ["closed", "viewed", "viewed"]
+    assert {e["source_run_id"] for e in actions} == {audit[0]["run_id"]}
+    assert question not in str(actions)
+
+
+@pytest.mark.parametrize("disconnect", [False, True])
+def test_mcp_lookup(configured_graph, tmp_path, monkeypatch, capsys, disconnect):
+    from src import mcp_client
+
+    graph, request = configured_graph
+    order = {"intent": "order_lookup", "order_number": "ORD-0002", "phone_number": "+12025550101"}
+    request.return_value.choices = [Mock(message=Mock(content=json.dumps(order)))]
+    if disconnect:
+        # Tiến trình đóng stdio ngay khi bắt đầu bắt tay MCP.
+        def disconnected(params):
+            params.args = ["-c", "pass"]
+            return original(params)
+
+        original = mcp_client.stdio_client
+        monkeypatch.setattr(mcp_client, "stdio_client", disconnected)
+    question = "Kiem tra don ORD-0002, so dien thoai +12025550101"
+    assert cli.main([question]) == int(disconnect)
+    output = capsys.readouterr()
+    trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    assert [e["outcome"] for e in trace if e["event"] == "mcp"] == ["unavailable" if disconnect else "success"]
+    assert [e["outcome"] for e in audit] == ["tool_error" if disconnect else "success"]
+    assert order["phone_number"] not in str(trace + audit)
+    if disconnect:
+        assert "Chưa thể kết nối" in output.err and not output.out
+    else:
+        assert "đã được gửi đi" in output.out
+
+
+@pytest.mark.parametrize("failed_stage", ["draft", "reviewer"])
+def test_policy_provider_error_offers_handoff(configured_graph, monkeypatch, capsys, tmp_path, failed_stage):
+    graph, request = configured_graph
+    request.return_value.choices = [Mock(message=Mock(content='{"intent":"policy_question"}'))]
+    replies = [llm.LLMError("Mô hình tạm thời gián đoạn.")]
+    if failed_stage == "reviewer":
+        replies.insert(0, json.dumps({"claims": [{"text": REFUND_TIMING, "citation_id": "[refund#1]"}]}))
+    monkeypatch.setattr("src.rag.citations.request_text", Mock(side_effect=replies))
+    assert cli.main(["Thời gian hoàn tiền?"]) == 1
+    output = capsys.readouterr().err
+    assert "/ticket" in output and REFUND_TIMING not in output
+    trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    assert trace[-2]["event"] == "handoff" and trace[-2]["outcome"] == "offered"
+    assert trace[-1]["outcome"] == "provider_error"
+    assert [e["tool"] for e in audit] == ["search_policy"]

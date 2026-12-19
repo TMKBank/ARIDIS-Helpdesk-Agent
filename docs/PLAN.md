@@ -22,9 +22,9 @@
     - [RAG golden set](#rag-golden-set)
     - [Internal QA targets](#internal-qa-targets)
   - [M5 — Documentation and reproducibility](#m5--documentation-and-reproducibility)
-  - [M6 — Demo and submission](#m6--demo-and-submission)
+  - [M6 — Optional advanced features](#m6--optional-advanced-features)
+  - [M7 — Demo and submission](#m7--demo-and-submission)
     - [Demo video outline](#demo-video-outline)
-  - [M7 — Optional advanced features](#m7--optional-advanced-features)
 - [6. Dependencies and critical path](#6-dependencies-and-critical-path)
 - [7. Planned repository structure](#7-planned-repository-structure)
 - [8. Risks and mitigations](#8-risks-and-mitigations)
@@ -52,7 +52,7 @@
 | Language scope | Vietnamese only for all customer and staff workflows, including optional features. |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042 is ready. |
+| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042–044 passed local mocked tests. HD-045–047 passed local MCP integration tests. Final checks are next. Run M6 before the M7 recording and submission. |
 
 ### Implementation principles
 
@@ -195,10 +195,24 @@ Technical references include [LangGraph Interrupts](https://docs.langchain.com/o
 | Day one buffer | Integration fixes | — | 0h30 |
 | M4 | Testing and evaluation | 10 | 3h30 |
 | M5 | Documentation and reproducibility | 6 | 1h45 |
-| M6 | Demo and submission | 6 | 1h45 |
+| M6 | Optional advanced features outside the core budget | 6 | 3h30 |
+| M7 | Demo and submission | 6 | 1h45 |
 | Day two buffer | Fixes and submission | — | 1h00 |
-| **Core total** | **M1–M6 including M2.5 and buffers** | **55** | **18h00** |
-| M7 | Optional advanced features outside the core budget | 6 | 3h30 |
+| **Core total** | **M1–M5 and M7 including M2.5 and buffers** | **55** | **18h00** |
+
+### Remaining three hours after HD-041
+
+The estimates above describe the original workload. The following schedule takes precedence for the remaining session. HD-001 through HD-041 and HD-V01 through HD-V08 retain their original IDs.
+
+| Elapsed time | Work | Time limit |
+|---|---|---:|
+| 00:00–00:55 | HD-042–044 · Reviewer, staff handoff and focused tests | 55 min |
+| 00:55–01:40 | HD-045–047 · MCP order lookup, client and failure tests | 45 min |
+| 01:40–02:00 | Final checks on the selected build | 20 min |
+| 02:00–02:35 | HD-048–050 · Rehearse, record and review the demo | 35 min |
+| 02:35–03:00 | HD-051–053 · Finalize GitHub, verify links and submit | 25 min |
+
+Both advanced features are stretch goals worth 0.5 points each. Their original estimate is 210 minutes. Start MCP only if reviewer and handoff work reliably by minute 55. At minute 100 stop feature work and keep only tested features. Protect the final hour even if both features must be deferred.
 
 ## 5. Tasks and definitions of done
 
@@ -449,18 +463,43 @@ The README covers the fictional business, features, architecture, stack, setup, 
 
 **Milestone DoD** — The README covers the rubric. Dependencies reflect a tested environment, the clean-clone steps work, results match the artifacts, and the repository is safe to share.
 
-### M6 — Demo and submission
+### M6 — Optional advanced features
 
-**Objective** — Deliver every submission item and keep the video within the time limit. **Budget** — 105 minutes.
+**Original estimate** — 210 minutes. Use the 100-minute feature window above after HD-041. Prioritize reviewer and handoff, then attempt MCP.
 
 | ID | Task | Priority | Minutes | Dependencies | Definition of done |
 |---|---|---|---:|---|---|
-| HD-042 | Prepare the demo script and data | P0 | 15 | 041 | Cover four Vietnamese scenarios, use valid order IDs, reset the data, and complete a rehearsal |
-| HD-043 | Record the video | P0 | 35 | 042 | Show Vietnamese dialogue and staff decisions clearly and include all four required scenarios |
-| HD-044 | Review and finalize the video | P0 | 10 | 043 | The video is at most 180 seconds with clear picture and sound and no visible keys |
-| HD-045 | Finalize the GitHub repository | P0 | 15 | 040, 041, 044 | The final version includes source, README, evaluation files, sample logs, and the video link |
-| HD-046 | Check links and artifacts | P0 | 15 | 045 | The grader can access the repository and video, and all required files are present |
-| HD-047 | Submit through the class channel | P0 | 15 | 046 | The correct links reach the required channel, with confirmation of submission |
+| HD-042 | Add a reviewer node | P2 | 30 | 020, 035, 041 | Compare responses with policy and block incorrect claims even when a citation exists |
+| HD-043 | Add human handoff | P2 | 25 | 042, 014 | Offer handoff for inadequate answers. Create a ticket only on explicit customer request and let staff view and handle it in the CLI |
+| HD-044 | Test reviewer and handoff | P2 | 35 | 043 | Trace correct, incorrect, and handed-off responses, and update evaluation and README |
+| HD-045 | Add an MCP server for order lookup | P2 | 40 | 012, 041 | The server starts and exposes the order lookup tool |
+| HD-046 | Add an MCP client to the agent | P2 | 40 | 045 | The agent calls the order lookup tool through MCP |
+| HD-047 | Test MCP | P2 | 40 | 046 | Verify correct lookup and connection loss handling with traces, then update evaluation and README |
+
+#### Final checks before HD-048
+
+HD-042–044 passed 309 local tests with mocked LLM calls. [Focused traces](../runs/hd-044.jsonl) cover acceptance, rejection, handoff offers and explicit ticket creation. EV-06 now requires reviewer acceptance. Live regression is pending.
+
+HD-045–047 passed 312 tests in 113.60s with mocked LLM calls and local MCP over stdio. EV-01 requires a successful MCP lookup. [CLI traces](../runs/hd-047.jsonl) cover lookup and connection loss. Live evaluation and release checks are pending.
+
+The pre-demo review passed 316 tests with mocked LLM calls and local MCP. A follow-up run passed 15 focused tests after strengthening the same-customer handoff assertion. EV-05 now requires a ticket creation trace. [Staff events](../runs/hd-044-staff.jsonl) link views and closure to the original request. Both README diagrams passed Mermaid syntax validation.
+
+Run pytest and the ten Vietnamese cases with `--k 3` on the selected build. Check regressions against HD-041 and save new results separately. Verify traces for each retained feature, update README metrics from the new evidence, and repeat the HD-040 privacy and HD-041 clean-clone checks. If time runs short, use the last verified build on `codex/hd-041` (commit `50fc55e`).
+
+Apply the Vietnamese-only requirement to reviewer feedback, handoff messages and customer-facing MCP results.
+
+### M7 — Demo and submission
+
+**Original estimate** — 105 minutes. Reserve the last 60 minutes for the demo and submission. Record the verified build in one continuous CLI session. Audio, narration and editing are optional.
+
+| ID | Task | Priority | Minutes | Dependencies | Definition of done |
+|---|---|---|---:|---|---|
+| HD-048 | Prepare the demo script and data | P0 | 15 | 041 | Cover four Vietnamese scenarios, use valid order IDs, prepare fresh demo data, copy-ready commands and Vietnamese terminal headings, and rehearse once |
+| HD-049 | Record the video | P0 | 35 | 048 | Show Vietnamese dialogue and staff decisions clearly and include all four required scenarios |
+| HD-050 | Review and finalize the video | P0 | 10 | 049 | The video is at most 180 seconds with legible text, all four outcomes visible and no exposed credentials |
+| HD-051 | Finalize the GitHub repository | P0 | 15 | 040, 041, 050 | The final version includes source, README, evaluation files, sample logs, and the video link |
+| HD-052 | Check links and artifacts | P0 | 15 | 051 | The grader can access the repository and video, and all required files are present |
+| HD-053 | Submit through the class channel | P0 | 15 | 052 | The correct links reach the required channel, with confirmation of submission |
 
 #### Demo video outline
 
@@ -476,23 +515,6 @@ The README covers the fictional business, features, architecture, stack, setup, 
 The outline runs for 170 seconds and leaves 10 seconds of buffer.
 
 **Milestone DoD** — The video is at most three minutes and includes all four scenarios. The GitHub repository is complete and accessible, and submission is confirmed.
-
-### M7 — Optional advanced features
-
-**Additional budget** — 210 minutes. Begin only after M1–M5 are complete and there is time for the work, retesting, and all of M6. Prioritize the reviewer and handoff before MCP.
-
-| ID | Task | Priority | Minutes | Dependencies | Definition of done |
-|---|---|---|---:|---|---|
-| HD-048 | Add a reviewer node | P2 | 30 | 020, 035, 041 | Compare responses with policy and block incorrect claims even when a citation exists |
-| HD-049 | Add human handoff | P2 | 25 | 048, 014 | An inadequate answer creates a staff ticket that can be viewed and handled in the CLI |
-| HD-050 | Test reviewer and handoff | P2 | 35 | 049 | Trace correct, incorrect, and handed-off responses, and update evaluation and README |
-| HD-051 | Add an MCP server for order lookup | P2 | 40 | 012, 041 | The server starts and exposes the order lookup tool |
-| HD-052 | Add an MCP client to the agent | P2 | 40 | 051 | The agent calls the order lookup tool through MCP |
-| HD-053 | Test MCP | P2 | 40 | 052 | Verify correct lookup and connection loss handling with traces, then update evaluation and README |
-
-If M7 is implemented, reverify the submission build before the final recording. Reserve submission time for M6.
-
-Apply the Vietnamese-only requirement to reviewer feedback, handoff messages and customer-facing MCP results.
 
 ## 6. Dependencies and critical path
 
@@ -518,9 +540,11 @@ flowchart TD
     L --> T
     T --> M4[Evaluation]
     M4 --> M5[Documentation and Clean Clone]
-    M5 --> M6[Demo and Submission]
-    M5 -.-> M7[Optional Features]
-    M7 -.-> M6
+    M5 --> R[Reviewer and handoff]
+    R -.-> M6[MCP if time permits]
+    R --> Check[Verify selected build]
+    M6 --> Check
+    Check --> M7[Demo and submission]
 ```
 
 | Critical task | Impact of a delay |
@@ -615,7 +639,7 @@ Small modules can be combined if the implementation still makes agent behavior, 
 | R10 | API key exposure | Low | Very high | Ignore local config, filter logs, check history, and revoke exposed keys |
 | R11 | Scope creep | High | High | Defer P2 until after M5 |
 | R12 | Video exceeds the time limit or has recording issues | Medium | High | Use a 170-second outline, fixed fixtures, and a rehearsal |
-| R13 | Missed submission deadline | Medium | Very high | Protect M6 and the final buffer |
+| R13 | Missed submission deadline | Medium | Very high | Protect M7 and the final buffer |
 
 ### When a task is blocked
 
@@ -648,15 +672,15 @@ Preserve approval, write authorization, secret protection, auditing, ten evaluat
 | F06 — RAG | 019–021, V02, V06, V08, 032–035 | Citations, eight-question golden set, Recall@3 |
 | F07 — Approval | 023, 024, 026 | Interrupt, checkpoint, database before and after |
 | F08 — Injection safeguards and audit | 011, 025, 028 | Three injection cases, JSONL audit |
-| F09 — MCP | 051–053 | Server and trace |
-| F10 — Reviewer and handoff | 048–050 | Reviewer decision and ticket |
+| F09 — MCP | 045–047 | Server and trace |
+| F10 — Reviewer and handoff | 042–044 | Reviewer decision and ticket |
 | D01 — Mock data | 005, 006 | 20 orders, 10 products, five policy documents |
 | D02 — Secrets | 002, 040 | Environment template, ignore rules, verification results |
 | E01 — Evaluation at k ≥ 3 | 027–032 | 30 baseline results |
 | E02 — Regression | 033–035 | Comparison of two versions |
 | S01 — README | 036–041 | README and clean-clone verification |
-| S02 — Video | 042–044 | Video no longer than three minutes |
-| S03 — GitHub and submission | 045–047 | Repository and submission confirmation |
+| S02 — Video | 048–050 | Video no longer than three minutes |
+| S03 — GitHub and submission | 051–053 | Repository and submission confirmation |
 
 ## 10. Project definition of done
 
@@ -707,4 +731,4 @@ Preserve approval, write authorization, secret protection, auditing, ten evaluat
 
 The plan assumes one developer, an original allocation of 16 hours plus an estimated two hours of localization work, the fictional ARIDIS shoe shop, access to an LLM API, a fresh Python and LangGraph implementation, and a base target of 9/10. The technical defaults include TF-IDF, Python 3.12 as the preferred runtime, a six-step limit, internal QA targets, and the planned tool contract.
 
-The budget is tight for a new project. Feasibility depends on reliable API access, staying within CLI scope, and reusing libraries. Complete M1–M6 with evidence for grading before taking on M7, and reserve enough time to verify and submit the final version.
+The budget is tight for a new project. Feasibility depends on reliable API access, staying within CLI scope, and reusing libraries. After HD-041, attempt M6, verify the selected build, then finish M7.

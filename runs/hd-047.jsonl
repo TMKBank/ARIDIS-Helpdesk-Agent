@@ -1,0 +1,13 @@
+{"timestamp": "2026-12-19T11:33:09.918649+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "run_started"}
+{"timestamp": "2026-12-19T11:33:09.919651+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:33:09.921158+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-19T11:33:11.188370+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "tool_call", "tool": "get_order", "side_effect_level": 1, "outcome": "success"}
+{"timestamp": "2026-12-19T11:33:11.188370+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "mcp", "tool": "get_order", "outcome": "success"}
+{"timestamp": "2026-12-19T11:33:11.196377+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "memory", "action": "saved", "fact_count": 1}
+{"timestamp": "2026-12-19T11:33:11.196377+00:00", "run_id": "ae0e2ee3-d733-47e8-b128-79978f803ac3", "event": "run_finished", "outcome": "success", "steps": 2}
+{"timestamp": "2026-12-19T11:33:11.270804+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "run_started"}
+{"timestamp": "2026-12-19T11:33:11.270804+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:33:11.274819+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-19T11:33:11.467034+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "tool_call", "tool": "get_order", "side_effect_level": 1, "outcome": "tool_error"}
+{"timestamp": "2026-12-19T11:33:11.467034+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "mcp", "tool": "get_order", "outcome": "unavailable"}
+{"timestamp": "2026-12-19T11:33:11.467034+00:00", "run_id": "1389cb74-3b2e-4b57-bf4b-ffa8f82cfaef", "event": "run_finished", "outcome": "tool_error", "steps": 2}

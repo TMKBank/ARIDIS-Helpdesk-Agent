@@ -46,6 +46,31 @@ Nhập `/exit` để thoát. Khi mở lại CLI, thêm `--customer-id` kèm mã 
 
 **Chỉ dùng dữ liệu giả.** Nhà cung cấp LLM nhận tin nhắn hiện tại, kể cả số điện thoại nếu bạn nhập. Giữ kín `.env`.
 
+## Tra đơn qua MCP
+
+[Máy khách](src/mcp_client.py) tự khởi động [máy chủ](src/mcp_server.py) qua `stdio` cho mỗi lần tra đơn, kể cả khi kiểm tra yêu cầu đổi trả. Không cần mở cổng hay chạy máy chủ trước. Cài lại `requirements.txt` nếu môi trường cũ chưa có SDK MCP.
+
+Máy chủ chỉ cung cấp `get_order`. Mỗi lần gọi cần mã đơn và số điện thoại khớp trong SQLite. Nếu mất kết nối hoặc quá hạn 15 giây, trợ lý báo khách thử lại và dừng xử lý, không tự đọc đơn trực tiếp. Việc khởi động tiến trình riêng làm tăng thời gian chờ.
+
+EV-01 kiểm tra thêm sự kiện `mcp` thành công. [Nhật ký HD-047](runs/hd-047.jsonl) ghi hai lượt CLI dùng LLM giả lập, một lượt tra thành công và một lượt mất kết nối khi bắt tay. Đối chiếu `trace.jsonl` và `audit.jsonl` theo `run_id`. Nhật ký phía máy chủ nằm trong thư mục con `server/<run_id>/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_order_tool.py tests/test_cli.py -k "mcp or (business_eval_cases and EV-01)"
+```
+
+## Kiểm tra câu trả lời và chuyển cho nhân viên
+
+Sau khi kiểm tra nguyên văn và mã trích dẫn, nút `reviewer` gọi thêm một lượt LLM để đối chiếu câu trả lời với câu hỏi và chính sách. Chỉ kết quả `ĐẠT` mới cho phép gửi bản nháp. Nếu thiếu căn cứ hoặc câu trả lời bỏ sót điều kiện, khách có thể nhập `/ticket Tôi cần hỏi thêm về phí trả hàng`. Đề nghị chuyển tiếp không tự tạo phiếu.
+
+Khách gửi mã phiếu cho nhân viên. Mỗi lần xem hoặc đóng phiếu có [nhật ký riêng](runs/hd-044-staff.jsonl), dùng `source_run_id` để liên kết với lần tạo phiếu mà không ghi lại nội dung khách gửi. Thay `TKT-...` bằng mã nhận được và nhập mã truy cập nhân viên khi CLI hỏi. Sau khi hỗ trợ khách, đóng phiếu để đánh dấu đã xử lý.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.cli --staff xem-phieu --ticket-id TKT-...
+.\.venv\Scripts\python.exe -m src.cli --staff dong-phieu --ticket-id TKT-...
+```
+
+EV-05 kiểm tra sự kiện tạo phiếu và đối chiếu mã phiếu, nội dung cùng mã khách trong SQLite. EV-06 kiểm tra thêm kết quả `reviewer` ở lượt hỏi chính sách. [Nhật ký ba ca kiểm thử](runs/hd-044.jsonl) ghi nhận một lần chấp nhận, hai lần chặn và hai lần tạo phiếu theo yêu cầu riêng của khách. Chạy lại bằng `python -m pytest -q tests/test_cli.py -k review_and_handoff`. Các số liệu đánh giá bằng mô hình thật trước đây chưa bao gồm bước này.
+
 ## Phân quyền công cụ
 
 | Công cụ | Mức tác động | Điều kiện thực hiện | Nhân viên duyệt |
@@ -81,38 +106,64 @@ Nếu ghi giao dịch thất bại, thử duyệt lại với cùng hai mã. [C�
 
 ## Kiến trúc
 
-[CLI Python](src/cli.py) chuyển đề xuất từ [luồng khách hàng](src/graph.py) sang [luồng phê duyệt](src/approval.py). SQLite lưu trạng thái để nhân viên có thể xử lý sau khi khách thoát.
+### Xử lý tin nhắn và tra đơn
+
+[CLI](src/cli.py) gửi từng tin nhắn vào [LangGraph](src/graph.py). Khi khách hỏi chính sách, trợ lý kiểm tra nguyên văn từng câu rồi mới gửi bản nháp cho `reviewer`. Khi đổi trả, mã xử lý kiểm tra điều kiện theo chính sách và lập đề xuất nếu đủ căn cứ.
 
 ```mermaid
 flowchart TD
-    Customer["Khách hàng · CLI"] --> Classify
-    subgraph CustomerGraph["LangGraph · Xử lý tin nhắn"]
-        Classify["classify_message<br/>Kiểm tra đầu vào, phân loại bằng LLM"] -->|Hợp lệ| Route["route_message<br/>Chọn công cụ theo yêu cầu và ngữ cảnh"]
-        Route -->|Đủ thông tin| Tool["run_tool<br/>Gọi công cụ và kiểm tra kết quả"]
-        Tool -->|Cần kiểm tra tiếp| Tool
-    end
+    Customer["Khách hàng · CLI"] --> Classify["classify_message<br/>Chặn chỉ dẫn độc hại và phân loại"]
+    Classify -->|Hợp lệ| Route["route_message<br/>Chọn thao tác"]
     Classify -->|Bị chặn hoặc lỗi| Reply["CLI trả lời khách"]
     Route -->|Cần hỏi lại| Reply
-    Tool -->|Có câu trả lời| Reply
-    Tool -->|Có đề xuất| Submit["CLI · submit_proposal"]
+    Route -->|Đủ thông tin| Tool["run_tool"]
+    Tool -->|Tra đơn hoặc xác minh đổi trả| Client["MCP Client"]
+    Client <-->|stdio| Server["MCP Server · get_order"]
+    Server -->|Đối chiếu mã đơn và điện thoại| Orders[("SQLite · đơn hàng")]
+    Client -->|Mất kết nối| Error["Báo lỗi và dừng"]
+    Client -->|Kết quả| Tool
+    Tool -->|Hỏi chính sách| Cite["search_policy · Kiểm tra trích dẫn"]
+    Cite --> Review["reviewer · Đối chiếu câu hỏi và chính sách"]
+    Review -->|Đạt| Reply
+    Review -->|Bị chặn hoặc thiếu căn cứ| Offer["Gợi ý /ticket"]
+    Tool -->|Thiếu căn cứ đổi trả| Offer
+    Offer --> Reply
+    Tool -->|Cần kiểm tra tiếp| Tool
+    Tool -->|Trạng thái đơn, tồn kho hoặc mã phiếu| Reply
+    Tool -->|Đủ điều kiện đổi trả| Submit["Chuyển đề xuất sang luồng duyệt"]
+```
+
+### Nhân viên xử lý phiếu và duyệt giao dịch
+
+Khách cần gửi yêu cầu tạo phiếu ở một lượt riêng sau khi nhận gợi ý. Đóng phiếu chỉ đánh dấu đã xử lý. Đổi cỡ và hoàn tiền đi qua [luồng phê duyệt](src/approval.py) riêng.
+
+```mermaid
+flowchart TD
+    Request["Khách yêu cầu rõ ràng và mô tả vấn đề"] --> Ticket["create_ticket"]
+    Ticket --> Tickets[("SQLite · phiếu hỗ trợ")]
+    Ticket -->|Trả mã phiếu| Customer["Khách hàng"]
+    Staff["Nhân viên · CLI đã xác thực"] -->|xem-phieu hoặc dong-phieu| Tickets
+    Submit["CLI · submit_proposal"]
     Submit --> Wait
     subgraph ApprovalGraph["LangGraph · Phê duyệt"]
         Wait["await_staff<br/>Tạm dừng và chờ quyết định"] -->|Duyệt| Record["record_transaction<br/>Kiểm tra lại quyền và điều kiện"]
     end
     Wait <--> Checkpoint[("SQLite · trạng thái phiên")]
-    Staff["Nhân viên · CLI đã xác thực"] -->|Tiếp tục phiên| Wait
+    Staff -->|Tiếp tục phiên| Wait
     Wait -->|Từ chối| Stop["Kết thúc, không ghi giao dịch"]
     Record -->|Không hợp lệ| Stop
     Record -->|Đủ điều kiện| DB[("SQLite · giao dịch mô phỏng")]
 ```
 
-- **Điều phối.** Trợ lý chặn chỉ dẫn độc hại trước khi gọi LLM. Pydantic kiểm tra kết quả phân loại. Nếu sai định dạng, trợ lý thử lại tối đa hai lần. Mỗi yêu cầu có tối đa sáu bước điều phối và gọi công cụ, không lặp liên tiếp cùng thao tác.
+- **Điều phối.** Trợ lý chặn chỉ dẫn độc hại trước khi gọi LLM. Pydantic kiểm tra kết quả phân loại. Nếu sai định dạng, trợ lý thử lại tối đa hai lần. Mỗi yêu cầu có tối đa sáu bước, tính cả điều phối, gọi công cụ và kiểm tra câu trả lời, không lặp liên tiếp cùng thao tác.
 - **Dữ liệu.** SQLite lưu đơn, tồn kho, phiếu và ngữ cảnh riêng từng khách. [Bộ truy xuất](src/rag/retriever.py) chọn tối đa ba đoạn từ [tài liệu](data/policies) bằng TF-IDF và độ tương đồng cosine. Trợ lý kiểm tra nội dung và [trích dẫn](src/rag/citations.py), báo rõ khi thiếu căn cứ.
 - **[Nhật ký](src/run_log.py).** Trong `runs/local/<run_id>/`, `trace.jsonl` ghi các bước xử lý và `audit.jsonl` ghi từng lần gọi công cụ, kể cả khi lỗi.
 
 ## Kiểm thử và đánh giá
 
-Chạy toàn bộ kiểm thử với LLM giả lập hoặc chỉ chạy ca duyệt hoàn tiền EV-06.
+Bản HD-042 đến HD-047 đã qua 316 kiểm thử với LLM giả lập và MCP cục bộ. Các kết quả Qwen-27B bên dưới được đo trước khi bổ sung reviewer và MCP.
+
+Chạy toàn bộ kiểm thử hoặc chỉ chạy ca duyệt hoàn tiền EV-06.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q

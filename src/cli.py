@@ -7,8 +7,8 @@ import warnings
 from getpass import GetPassWarning, getpass
 from uuid import UUID, uuid4
 
-from src.approval import ApprovalError, CHECKPOINT_DATABASE, handle_staff_action, submit_proposal
-from src.database import DEFAULT_DATABASE
+from src.approval import ApprovalError, CHECKPOINT_DATABASE, handle_staff_action, submit_proposal, verify_staff
+from src.database import DEFAULT_DATABASE, open_database
 from src.graph import HelpdeskState, build_graph
 from src.llm import ENV_FILE
 from src.run_log import DEFAULT_RUNS_DIR, RunLog
@@ -28,6 +28,24 @@ class HelpdeskArgumentParser(argparse.ArgumentParser):
         self.exit(2, f"{self.prog}: lỗi: {message}\n")
 
 
+def handle_ticket(action: str, ticket_id: str, code: str) -> str:
+    verify_staff(code, ENV_FILE)
+    with open_database(DEFAULT_DATABASE) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS closed_tickets (
+            ticket_id TEXT PRIMARY KEY REFERENCES tickets(ticket_id) ON DELETE CASCADE
+        ) STRICT""")
+        row = db.execute("SELECT issue, c.ticket_id, request_id FROM tickets t LEFT JOIN closed_tickets c "
+                         "USING(ticket_id) WHERE t.ticket_id = ?", (ticket_id,)).fetchone()
+        if not row:
+            raise ApprovalError("Không tìm thấy phiếu hỗ trợ.")
+        if action == "dong-phieu":
+            db.execute("INSERT OR IGNORE INTO closed_tickets VALUES (?)", (ticket_id,))
+        status = "Đã xử lý" if row[1] or action == "dong-phieu" else "Chờ xử lý"
+    log = RunLog(str(uuid4()), DEFAULT_RUNS_DIR)
+    log.staff_ticket_event("closed" if action == "dong-phieu" else "viewed", row[2])
+    return f"{ticket_id} · {status}\nNội dung khách gửi: {row[0]!r}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = HelpdeskArgumentParser(
         description="Trò chuyện với bộ phận hỗ trợ ARIDIS.",
@@ -38,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     options.add_argument("-h", "--help", action="help", help="Hiện hướng dẫn rồi thoát.")
     options.add_argument("--customer-id", metavar="MÃ", help="Dùng lại mã khách hàng thử nghiệm từ phiên trước.")
     staff = parser.add_argument_group("Nhân viên")
-    staff.add_argument("--staff", choices=("xem", "duyet", "tu-choi"), help="Xem, phê duyệt hoặc từ chối một yêu cầu.")
+    staff.add_argument("--staff", choices=("xem", "duyet", "tu-choi", "xem-phieu", "dong-phieu"), help="Xem, duyệt hoặc từ chối yêu cầu đổi trả. Xem hoặc đóng phiếu hỗ trợ.")
+    staff.add_argument("--ticket-id", help="Mã phiếu hỗ trợ cần xem hoặc đóng.")
     staff.add_argument("--thread-id", type=UUID, metavar="MÃ_PHIÊN", help="Mã phiên được hiển thị khi yêu cầu chờ duyệt.")
     staff.add_argument("--request-id", type=UUID, metavar="MÃ_YÊU_CẦU", help="Mã yêu cầu được hiển thị khi chờ duyệt.")
     parser.add_argument_group("Tin nhắn").add_argument(
@@ -46,12 +65,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.staff:
-        if args.thread_id is None or args.request_id is None or args.message is not None or args.customer_id is not None:
+        ticket_action = args.staff in ("xem-phieu", "dong-phieu")
+        if ticket_action:
+            if not args.ticket_id or any(x is not None for x in (args.thread_id, args.request_id, args.message, args.customer_id)):
+                parser.fail("Thao tác với phiếu chỉ cần --ticket-id.")
+        elif args.ticket_id is not None or args.thread_id is None or args.request_id is None or args.message is not None or args.customer_id is not None:
             parser.fail("Chế độ nhân viên cần --thread-id và --request-id.")
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", GetPassWarning)
                 code = getpass("Mã truy cập nhân viên: ")
+            if ticket_action:
+                print(handle_ticket(args.staff, args.ticket_id, code))
+                return 0
             response = handle_staff_action(
                 args.staff, args.thread_id, args.request_id, access_code=code,
                 env_file=ENV_FILE, checkpoint_path=CHECKPOINT_DATABASE, runs_dir=DEFAULT_RUNS_DIR,
@@ -71,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(response)
         return 0
+    if args.ticket_id is not None:
+        parser.fail("--ticket-id chỉ dùng trong chế độ nhân viên.")
     if args.thread_id is not None or args.request_id is not None:
         parser.fail("--thread-id và --request-id chỉ dùng trong chế độ nhân viên.")
     if args.message is not None and not args.message.strip():

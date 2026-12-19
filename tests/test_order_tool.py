@@ -71,3 +71,32 @@ def test_get_order_missing_database_fails_without_creating_it(tmp_path):
     }
     assert not database.exists()
     assert json.loads((run_log.directory / "audit.jsonl").read_text(encoding="utf-8"))["outcome"] == "exception"
+
+
+def test_mcp_server_exposes_only_verified_lookup(tmp_path):
+    import asyncio
+    import sys
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    database = tmp_path / "orders.sqlite"
+    seed_database(database)
+
+    async def check():
+        params = StdioServerParameters(command=sys.executable, args=[
+            "-m", "src.mcp_server", "--database", str(database), "--runs", str(tmp_path),
+        ])
+        async with stdio_client(params) as streams, ClientSession(*streams) as session:
+            await session.initialize()
+            tools = (await session.list_tools()).tools
+            assert [tool.name for tool in tools] == ["get_order"]
+            assert set(tools[0].inputSchema["required"]) == {"order_number", "phone_number"}
+            for phone, verified in [("+12025550100", True), ("+12025550101", False)]:
+                result = await session.call_tool("get_order", {"order_number": "ORD-0001", "phone_number": phone})
+                assert result.structuredContent["ok"] is verified
+                if not verified:
+                    assert result.structuredContent["error"] == "order_not_verified"
+                    assert "data" not in result.structuredContent
+
+    asyncio.run(check())
