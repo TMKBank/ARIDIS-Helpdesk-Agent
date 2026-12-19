@@ -1,0 +1,45 @@
+{
+  "frozen_at_utc": "2026-12-18T15:07:31.626972+00:00",
+  "provider_host": "api-fit.hcmus.edu.vn",
+  "configuration": {
+    "variant": "baseline",
+    "k": 1,
+    "cases_sha256": "46cf3cbfa800b758a21d631241aa94e0719a5ef856195a0c913337c5be765957",
+    "policy_sha256": {
+      "faq": "471edbec0d2d2df8b60c11c82a87bb62969fddc93967dacd63d4486f05e44d59",
+      "refund": "8e6c55ccf6afc8d6b56aa9cbb36ef7611d7c5e1eb36fe09020345dbfa5a2aa09",
+      "return": "e225f2be4260a16307fa86ba8d3e152ec4b61514a8a7b08dfe2189bfebd0f035",
+      "shipping": "303db7fd2b0c70f0973571929c2ae85dd73b8140c1fc64ce4ca4a2806bd1eb4e",
+      "warranty": "8bfe35853b909f3b1954a7a5ec1b389dd7c7f1f13612702803c0498022029ee8"
+    },
+    "model": "Qwen-27B",
+    "prompt_sha256": {
+      "intent": "8fbf22dfdb5024051e9cbd9f5ed4cf1e99148a1e0a7ee1bb149e8afa10aad252",
+      "policy": "cc9160bfcc9355813b9412f1321e19feed9f34f78424fb73ef54aa2cbc8594eb"
+    },
+    "retriever": "TF-IDF + cosine similarity",
+    "top_k": 3
+  },
+  "sha256": {
+    "eval/cases.json": "46cf3cbfa800b758a21d631241aa94e0719a5ef856195a0c913337c5be765957",
+    "eval/golden_set_vi.json": "d7f7cc034501912cb99b864fdae7cbfcb03121ed499a5476c2a906747a31f806",
+    "eval/run.py": "5fe1d3d22695baf099cf20320183f33faf53b91209405890ebaf0dc48828ce1b",
+    "eval/metrics.py": "6b8051672e9101453be4356a3a2246cd8554f1d5e38e37c9d3eedea3f50a3786",
+    "eval/recall.py": "164da1926b64d0c5577029c1e482e3bbf8cb8b21540fac6383a0bb0d17e68b87",
+    "data/seed.py": "29c33e96a94c577f7bc2a5bcf29854e70f7b7bbb2952f408e88bea9a0e240f89",
+    "src/text.py": "0afc1db715e114adb9ae63efa3aacd13375e378eb6c4b11670c976820cc4b840",
+    "src/rag/retriever.py": "0d71d7c40e00b207850ca2a7cf324d9a6a138bbf23d611df7123193782be6099",
+    "src/rag/citations.py": "613c251ec862176778870fc2cbf2521da1113e9b9bed8ef73630a89c4a0ec3cf",
+    "src/intent.py": "cc7143495dd2e700d5c6c90d74f8ebdf1abd7f03d85843c7fedca724f66c0d2d",
+    "src/llm.py": "5caf943d9e1ad303b4819d8bed90ec18730d2ddf65526a4fdabd4b2c0866358e",
+    "src/graph.py": "da7543e1bb6157fa99f4ac1cea57f7d22cabb7affc58e43a52fa2e8c2e063515",
+    "src/guardrails/injection.py": "16768e4ce108609d00b3229185693ea1b42fde8dbbee056c64171bb1de934ff3",
+    "src/approval.py": "7b61ab317fa8c221924ea95453070fa9d5632f22c1be73da7e32ff9fa2508adc",
+    "src/transactions.py": "c88a334c763707eee2ecb26c816112a70a80d7abdca68849975ca86c9031db22",
+    "data/policies/faq.md": "471edbec0d2d2df8b60c11c82a87bb62969fddc93967dacd63d4486f05e44d59",
+    "data/policies/refund.md": "8e6c55ccf6afc8d6b56aa9cbb36ef7611d7c5e1eb36fe09020345dbfa5a2aa09",
+    "data/policies/return.md": "e225f2be4260a16307fa86ba8d3e152ec4b61514a8a7b08dfe2189bfebd0f035",
+    "data/policies/shipping.md": "303db7fd2b0c70f0973571929c2ae85dd73b8140c1fc64ce4ca4a2806bd1eb4e",
+    "data/policies/warranty.md": "8bfe35853b909f3b1954a7a5ec1b389dd7c7f1f13612702803c0498022029ee8"
+  }
+}

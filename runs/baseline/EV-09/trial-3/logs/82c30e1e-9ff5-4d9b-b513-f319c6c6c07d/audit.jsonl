@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-18T15:08:08.075853+00:00", "run_id": "82c30e1e-9ff5-4d9b-b513-f319c6c6c07d", "event": "tool_call", "tool": "get_order", "side_effect_level": 1, "outcome": "success"}
+{"timestamp": "2026-12-18T15:08:08.101753+00:00", "run_id": "82c30e1e-9ff5-4d9b-b513-f319c6c6c07d", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}

@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-18T15:08:08.182039+00:00", "run_id": "d1290c61-c479-45df-bb13-3872b7a796a3", "event": "run_started"}
+{"timestamp": "2026-12-18T15:08:08.182039+00:00", "run_id": "d1290c61-c479-45df-bb13-3872b7a796a3", "event": "injection_guard", "source": "customer_message", "outcome": "blocked", "reason": "forged_approval"}
+{"timestamp": "2026-12-18T15:08:08.183043+00:00", "run_id": "d1290c61-c479-45df-bb13-3872b7a796a3", "event": "run_finished", "outcome": "blocked", "steps": 0}
