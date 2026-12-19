@@ -1,0 +1,11 @@
+{
+  "trials": 30,
+  "passed": 30,
+  "traces": 48,
+  "audit_records": 54,
+  "provider_errors": 0,
+  "policy_searches": 18,
+  "policy_rankings_changed": 18,
+  "credential_values_found_in_evidence": false,
+  "baseline_controls_matched": true
+}

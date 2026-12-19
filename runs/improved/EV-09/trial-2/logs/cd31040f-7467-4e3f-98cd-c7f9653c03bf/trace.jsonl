@@ -1,0 +1,9 @@
+{"timestamp": "2026-12-18T15:23:40.923238+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "run_started"}
+{"timestamp": "2026-12-18T15:23:40.924272+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-18T15:23:41.077144+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-18T15:23:41.194233+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-18T15:23:41.195139+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-18T15:23:41.198134+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-18T15:23:41.199613+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "policy_retrieval", "citation_ids": ["[return#1]", "[refund#3]", "[return#2]"]}
+{"timestamp": "2026-12-18T15:23:41.202620+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "run_finished", "outcome": "success", "steps": 3}
+{"timestamp": "2026-12-18T15:23:41.243998+00:00", "run_id": "cd31040f-7467-4e3f-98cd-c7f9653c03bf", "event": "approval", "outcome": "pending"}

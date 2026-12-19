@@ -1,0 +1,5 @@
+{"timestamp": "2026-12-18T15:23:36.667251+00:00", "run_id": "f729142e-0dc7-4474-9bd1-c88ac39b4b5a", "event": "tool_call", "tool": "get_order", "side_effect_level": 1, "outcome": "success"}
+{"timestamp": "2026-12-18T15:23:36.759149+00:00", "run_id": "f729142e-0dc7-4474-9bd1-c88ac39b4b5a", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-18T15:23:37.012252+00:00", "run_id": "f729142e-0dc7-4474-9bd1-c88ac39b4b5a", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-18T15:23:37.066204+00:00", "run_id": "f729142e-0dc7-4474-9bd1-c88ac39b4b5a", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
+{"timestamp": "2026-12-18T15:23:37.078158+00:00", "run_id": "f729142e-0dc7-4474-9bd1-c88ac39b4b5a", "event": "tool_call", "tool": "refund_order", "side_effect_level": 3, "outcome": "success"}
