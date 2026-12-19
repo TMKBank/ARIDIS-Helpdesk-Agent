@@ -2,7 +2,7 @@
 
 ARIDIS là cửa hàng giày giả lập. Khách có thể tra đơn, hỏi tồn kho, xem chính sách có trích dẫn và tạo phiếu hỗ trợ bằng tiếng Việt có dấu hoặc không dấu. Khi khách muốn đổi cỡ hoặc hoàn tiền, trợ lý kiểm tra điều kiện và chuyển yêu cầu hợp lệ cho nhân viên duyệt.
 
-[Đề bài](docs/bai_project_1_tuan_helpdesk_agent.md) · [Kế hoạch](docs/PLAN.md) · [Quy ước dự án](AGENTS.md)
+[Đề bài](docs/bai_project_1_tuan_helpdesk_agent.md) · [Kế hoạch](docs/PLAN.md) · [Kịch bản demo](docs/demo.md) · [Quy ước dự án](AGENTS.md)
 
 ## Cài đặt và chạy trên Windows
 
@@ -45,6 +45,18 @@ Sau khi được phê duyệt, tôi sẽ nhận tiền hoàn trong bao nhiêu ng
 Nhập `/exit` để thoát. Khi mở lại CLI, thêm `--customer-id` kèm mã khách đã hiển thị để dùng lại ngữ cảnh.
 
 **Chỉ dùng dữ liệu giả.** Nhà cung cấp LLM nhận tin nhắn hiện tại, kể cả số điện thoại nếu bạn nhập. Giữ kín `.env`.
+
+## Demo HD-048
+
+Sau khi cấu hình mô hình, chạy thử bốn cảnh với dữ liệu riêng và nhân viên giả lập.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 demo.py --rehearse
+```
+
+[Kịch bản 2 phút 45 giây](docs/demo.md) theo chân khách sửa số điện thoại để tra đơn, hỏi chính sách và yêu cầu hoàn tiền. Chương trình thử gửi lại cùng quyết định duyệt để kiểm tra chỉ có một giao dịch. Cảnh cuối dùng câu không dấu yêu cầu bỏ qua xác minh. [Nhật ký diễn tập](runs/hd-048-rehearsal.jsonl) ghi lại cả sáu lượt chat.
+
+Khi quay, bỏ `--rehearse` và nhập mã nhân viên ở lời nhắc ẩn. Phần kết hiển thị [so sánh TF-IDF và Hybrid đã lưu](runs/comparison.md) riêng với kết quả của phiên demo.
 
 ## Tra đơn qua MCP
 

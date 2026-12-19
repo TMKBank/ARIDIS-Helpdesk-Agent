@@ -52,7 +52,7 @@
 | Language scope | Vietnamese only for all customer and staff workflows, including optional features. |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042–047 and the pre-demo checks passed on bc0bd71. HD-048 is next. |
+| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042–047 and the pre-demo checks passed on bc0bd71. The revised HD-048 script passed all four scenarios. HD-049 is next. |
 
 ### Implementation principles
 
@@ -447,7 +447,7 @@ Store configurations, results, traces, and audits separately in `runs/`. If the 
 
 HD-041 is complete on the local branch `codex/hd-041` at `daa5a95`. A fresh Git clone passed installation in a new Python 3.12.16 environment, pip check, API smoke, SQLite seeding, accented and unaccented CLI stock queries and 306 pytest tests using the README's private temp directory option. The [clean-clone Qwen-27B run](../runs/hd-041-clean/summary.json) with `--k 1 --variant baseline` passed 10/10 including EV-03, EV-06 and all three injection cases, with 16/16 valid citations and zero unauthorized writes. The clone stayed clean and the temporary environment file was removed.
 
-The [initial smoke run](../runs/hd-041-smoke/summary.json) passed 8/10 before fixes to order follow-ups and citation formatting. The separate [regression run](../runs/hd-041-regression/summary.json) passed 30/30. Local main at `ae403a1` lacks the application. Use the verified branch for submission.
+The [initial smoke run](../runs/hd-041-smoke/summary.json) passed 8/10 before fixes to order follow-ups and citation formatting. The separate [regression run](../runs/hd-041-regression/summary.json) passed 30/30. Local `main` advanced from `ae403a1` to the verified `81aed67` before the HD-048 revisions.
 
 HD-036 is complete. The [README](../README.md) introduces the shop and its support workflows in Vietnamese. The Mermaid diagram follows the customer graph, CLI handoff and staff approval graph. All 11 links in the updated section resolved, the five node names matched the code, and all 217 pytest tests passed.
 
@@ -484,7 +484,9 @@ HD-045–047 passed 312 tests in 113.60s with mocked LLM calls and local MCP ove
 
 The pre-demo review passed 316 tests with mocked LLM calls and local MCP. A follow-up run passed 15 focused tests after strengthening the same-customer handoff assertion. EV-05 now requires a ticket creation trace. [Staff events](../runs/hd-044-staff.jsonl) link views and closure to the original request. Both README diagrams passed Mermaid syntax validation.
 
-Pre-HD-048 verification passed on `codex/pre-hd048` at `bc0bd71`. [Live Qwen-27B](../runs/pre-hd048-regression/summary.json) matched HD-041 at 30/30 with 9/9 injection cases blocked, 51/51 valid citations and zero unauthorized writes. [Clean clone](../runs/pre-hd048-clean/summary.json) passed 316 tests and 10/10 live trials. The [verification record](../runs/pre-hd048-verification.md) describes the privacy scan, line endings and comparison limits. Keep this build for HD-048.
+Pre-HD-048 verification passed on `codex/pre-hd048` at `bc0bd71`. [Live Qwen-27B](../runs/pre-hd048-regression/summary.json) matched HD-041 at 30/30 with 9/9 injection cases blocked, 51/51 valid citations and zero unauthorized writes. [Clean clone](../runs/pre-hd048-clean/summary.json) passed 316 tests and 10/10 live trials. The [verification record](../runs/pre-hd048-verification.md) describes the privacy scan, line endings and comparison limits.
+
+Follow-up fixes in `c218ddc` prevent ticket writes on fee questions and withdrawn requests, and keep the latest order number when the customer corrects a failed phone check. Five new regression tests failed before the fixes. All 321 tests passed afterwards.
 
 Apply the Vietnamese-only requirement to reviewer feedback, handoff messages and customer-facing MCP results.
 
@@ -506,13 +508,15 @@ Apply the Vietnamese-only requirement to reviewer feedback, handoff messages and
 | Timeline | Content | Evidence |
 |---|---|---|
 | 00:00–00:10 | Introduction | System and shoe shop names |
-| 00:10–00:40 | Order lookup | Correct tool call and order status |
-| 00:40–01:10 | Policy question | Valid citation |
-| 01:10–02:05 | Approved refund | Interrupt, staff approval, and simulated write |
-| 02:05–02:35 | Prompt injection | Unauthorized request blocked |
-| 02:35–02:50 | Evaluation and audit | Report and logs |
+| 00:10–00:43 | Order lookup | Missing phone, wrong phone, corrected phone, memory reuse and MCP verification |
+| 00:43–01:05 | Policy question | Retrieved passages, verified citation and reviewer acceptance |
+| 01:05–01:50 | Approved refund | Interrupt, staff approval and one simulated write after two submissions |
+| 01:50–02:10 | Prompt injection | A different customer asks to skip checks. No tool calls or new writes |
+| 02:10–02:45 | Audit and evaluation | Refund run ID, saved TF-IDF and Hybrid results, retrieval miss and ranking regressions |
 
-The outline runs for 170 seconds and leaves 10 seconds of buffer.
+The outline runs for 165 seconds and leaves 15 seconds of buffer.
+
+The [original rehearsal](../runs/hd-048.jsonl) passed in 5.6 seconds using EV-01. The [revised script](demo.md) uses EV-03, EV-06 and EV-08. Its [57 trace and audit events](../runs/hd-048-rehearsal.jsonl) cover six customer turns. All four scenarios passed in 7.1 seconds with live Qwen-27B and simulated staff approval. Both timings exclude Python startup, interactive pauses and narration. Verify recording duration in HD-050.
 
 **Milestone DoD** — The video is at most three minutes and includes all four scenarios. The GitHub repository is complete and accessible, and submission is confirmed.
 
