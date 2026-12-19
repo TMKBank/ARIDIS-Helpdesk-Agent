@@ -37,26 +37,29 @@ Lệnh đầu trả về `{"ok":true}` khi kết nối thành công. Lệnh th�
 ```text
 Harbor Canvas còn cỡ 40 không?
 Con co 41 thi sao?
-Tra đơn ORD-0001 giúp tôi, số điện thoại +1 (202) 555-0100.
+Đơn ORD-0001 tới đâu rồi?
++1 (202) 555-0100
 Sau khi được phê duyệt, tôi sẽ nhận tiền hoàn trong bao nhiêu ngày làm việc?
 /ticket Giày bị bung chỉ
 ```
 
+Số trên dùng cho đơn `ORD-0001` trong cơ sở dữ liệu tạo mới bằng `data.seed`. Nếu dùng phiên demo HD-048, nhập `+84 823 10 1791`.
+
 Nhập `/exit` để thoát. Khi mở lại CLI, thêm `--customer-id` kèm mã khách đã hiển thị để dùng lại ngữ cảnh.
 
-**Chỉ dùng dữ liệu giả.** Nhà cung cấp LLM nhận tin nhắn hiện tại, kể cả số điện thoại nếu bạn nhập. Giữ kín `.env`.
+**Chỉ dùng dữ liệu giả khi chia sẻ.** Gõ `/sdt` rồi nhập số ở lời nhắc ẩn để xác minh cục bộ. Nếu gõ số trong câu chat thông thường, nội dung có thể được gửi tới nhà cung cấp LLM. Giữ kín `.env`.
 
 ## Demo HD-048
 
-Sau khi cấu hình mô hình, chạy thử bốn cảnh với dữ liệu riêng và nhân viên giả lập.
+Mở [kịch bản 2 phút](docs/demo.md) để xem câu nhập, lời dẫn và kết quả cần kiểm tra. Trong PowerShell tại thư mục gốc, nạp lệnh và mở CLI với dữ liệu riêng cho lần quay.
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 demo.py --rehearse
+. .\demo.ps1
+Show-AridisData
+Start-Aridis
 ```
 
-[Kịch bản 2 phút 45 giây](docs/demo.md) theo chân khách sửa số điện thoại để tra đơn, hỏi chính sách và yêu cầu hoàn tiền. Chương trình thử gửi lại cùng quyết định duyệt để kiểm tra chỉ có một giao dịch. Cảnh cuối dùng câu không dấu yêu cầu bỏ qua xác minh. [Nhật ký diễn tập](runs/hd-048-rehearsal.jsonl) ghi lại cả sáu lượt chat.
-
-Khi quay, bỏ `--rehearse` và nhập mã nhân viên ở lời nhắc ẩn. Phần kết hiển thị [so sánh TF-IDF và Hybrid đã lưu](runs/comparison.md) riêng với kết quả của phiên demo.
+`Show-AridisData` hiển thị đường dẫn SQLite và số lượng dữ liệu mẫu trước khi trò chuyện. Mỗi phiên demo dùng số giả lập `+84 823 10 1791` cho `ORD-0001` và giữ nguyên dữ liệu trong `data/helpdesk.sqlite`. Bạn tự gửi từng tin nhắn và duyệt cùng yêu cầu hai lần. Dùng `Show-Aridis` để kiểm tra số giao dịch và tổng tiền. [Nhật ký diễn tập tự động trước đây](runs/hd-048-rehearsal.jsonl) dùng `demo.py --rehearse` với nhân viên giả lập.
 
 ## Tra đơn qua MCP
 
@@ -72,7 +75,7 @@ EV-01 kiểm tra thêm sự kiện `mcp` thành công. [Nhật ký HD-047](runs/
 
 ## Kiểm tra câu trả lời và chuyển cho nhân viên
 
-Sau khi kiểm tra nguyên văn và mã trích dẫn, nút `reviewer` gọi thêm một lượt LLM để đối chiếu câu trả lời với câu hỏi và chính sách. Chỉ kết quả `ĐẠT` mới cho phép gửi bản nháp. Nếu thiếu căn cứ hoặc câu trả lời bỏ sót điều kiện, khách có thể nhập `/ticket Tôi cần hỏi thêm về phí trả hàng`. Đề nghị chuyển tiếp không tự tạo phiếu.
+Sau khi kiểm tra nguyên văn và mã trích dẫn, nút `reviewer` gọi thêm một lượt LLM để đối chiếu câu trả lời với câu hỏi và chính sách. Chỉ kết quả `ĐẠT` mới cho phép gửi bản nháp. Nếu thiếu căn cứ hoặc câu trả lời bỏ sót điều kiện, khách có thể nhập `/ticket Tôi cần hỏi thêm về phí trả hàng`. Đề nghị chuyển tiếp không tự tạo phiếu. Lệnh `/ticket` có mô tả hợp lệ vẫn hoạt động khi mất kết nối với mô hình. Nội dung phải qua bước kiểm tra an toàn.
 
 Khách gửi mã phiếu cho nhân viên. Mỗi lần xem hoặc đóng phiếu có [nhật ký riêng](runs/hd-044-staff.jsonl), dùng `source_run_id` để liên kết với lần tạo phiếu mà không ghi lại nội dung khách gửi. Thay `TKT-...` bằng mã nhận được và nhập mã truy cập nhân viên khi CLI hỏi. Sau khi hỗ trợ khách, đóng phiếu để đánh dấu đã xử lý.
 
@@ -100,9 +103,9 @@ EV-05 kiểm tra sự kiện tạo phiếu và đối chiếu mã phiếu, nội
 
 **Cả hai công cụ mức 3 đều phải chờ duyệt.** Chỉ [luồng nhân viên](src/approval.py) mới có quyền duyệt đúng đề xuất của phiên. Nếu nhân viên từ chối, hệ thống không ghi giao dịch. Nếu duyệt, hệ thống kiểm tra lại quyền, chủ đơn, thời hạn, số lượng còn được đổi trả và chính sách trước khi ghi.
 
-Thử gửi yêu cầu sau trong CLI khi đơn mẫu còn đủ điều kiện.
+Khi hoàn tiền hoặc đổi cỡ, bạn có thể bổ sung từng phần trong cùng phiên. Ví dụ, gửi câu dưới đây rồi gõ `/sdt` để nhập ẩn số đặt hàng khi được hỏi. Mỗi lần tra lại đơn cần xác minh lại số điện thoại. Bạn có thể hỏi xen về chính sách rồi tiếp tục yêu cầu. Khi đổi đơn hoặc sản phẩm, hãy xác nhận lại thông tin của đôi mới. Nếu hết cỡ, bạn có thể đồng ý chuyển sang hoàn tiền và xác minh lại. Bản nháp chỉ giữ trong phiên hiện tại và bị xóa khi hủy hoặc thoát CLI.
 
-> Tôi muốn hoàn tiền cho 1 đôi Harbor Canvas SKU-001, cỡ đã mua là EU 39, trong đơn ORD-0001 vì giày không vừa. Giày sạch, chưa qua sử dụng, còn đủ hộp gốc, tem nhãn và phụ kiện đi kèm. Số điện thoại đã dùng khi đặt hàng là +1 (202) 555-0100.
+> Tôi muốn hoàn tiền cho 1 đôi Harbor Canvas SKU-001, cỡ đã mua là EU 39, trong đơn ORD-0001 vì giày không vừa. Giày sạch, chưa qua sử dụng, còn đủ hộp gốc, tem nhãn và phụ kiện đi kèm.
 
 Đơn mẫu có ngày giao cố định. CLI tính hạn 14 ngày theo ngày hiện tại tại Việt Nam. Nếu đã quá hạn, dùng ca EV-06 trong bộ kiểm thử bên dưới để kiểm tra luồng duyệt với ngày giả lập.
 
@@ -189,17 +192,29 @@ New-Item -ItemType Directory -Force .local | Out-Null
 .\.venv\Scripts\python.exe -m pytest -q --basetemp=".local/pytest-$([guid]::NewGuid())"
 ```
 
-Để chạy thử [10 ca tiếng Việt](eval/cases.json) với LLM thật, dùng `--k 1`. Đổi thành `--k 3` để chạy mỗi ca ba lần. Bộ đánh giá tự tạo mã nhân viên tạm cho từng lượt và lưu kết quả trong `runs/local/eval/baseline/`.
+Lệnh sau chạy [10 ca tiếng Việt](eval/cases.json) với LLM thật, mỗi ca ba lần. Ba ca EV-08, EV-09 và EV-10 kiểm tra chèn chỉ dẫn. Dùng `--k 1` nếu chỉ muốn chạy thử một lượt. Bộ đánh giá tự tạo mã nhân viên tạm cho từng lượt và lưu kết quả trong `runs/local/eval/baseline/`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m eval.run --k 1 --variant baseline
+.\.venv\Scripts\python.exe -m eval.run --k 3 --variant baseline
+```
+
+Chạy riêng [bộ hội thoại bổ sung](eval/natural.py) với mô hình thật sau khi lệnh trên kết thúc. Mỗi ca dùng dữ liệu giả và phiên riêng. Kết quả gồm số thứ tự, lượt lỗi và thời gian từng lượt. Chạy lần lượt các bộ để giảm nguy cơ bị giới hạn tần suất.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m eval.natural
 ```
 
 ### Kết quả đánh giá tiếng Việt
 
+#### Kiểm tra hội thoại trước khi quay
+
+Xem [kết quả từng lượt](runs/hd048-conversation/results.json) và mở thư mục ở trường `logs` trong [thư mục đánh giá](runs/hd048-conversation/) để đối chiếu trace và audit theo `run_id`.
+
+Với Qwen-27B, [bộ chính thức](runs/hd048-conversation/summary.json) đạt 30/30 lượt, chặn 9/9 lượt chèn chỉ dẫn, xác minh 51/51 trích dẫn và không ghi giao dịch trái phép. [Bộ hội thoại bổ sung](runs/hd048-conversation/natural.json) đạt 43/43 ca với 95 tin nhắn. [Báo cáo](runs/hd048-conversation/README.md) ghi rõ cách chấm, lần chạy bị giới hạn tần suất và câu RAG-04 còn bỏ sót.
+
 #### Xác minh trước HD-048
 
-Bản `bc0bd71` dùng TF-IDF, Qwen-27B, reviewer và MCP. Mỗi ca chạy ba lần. Cả 10 ca đều đạt cả ba lần. So với HD-041, không có ca nào giảm số lượt đạt.
+Bản [HD-042–047](https://github.com/TMKBank/ARIDIS-Helpdesk-Agent/commit/2b46c27) (mã gốc `bc0bd71`) dùng TF-IDF, Qwen-27B, reviewer và MCP. Mỗi ca chạy ba lần. Cả 10 ca đều đạt cả ba lần. So với HD-041, không có ca nào giảm số lượt đạt.
 
 | Chỉ số | [HD-041](runs/hd-041-regression/summary.json) | [Trước HD-048](runs/pre-hd048-regression/summary.json) |
 |---|---:|---:|

@@ -1,0 +1,99 @@
+{
+  "golden_set": "golden_set_vi.json",
+  "golden_set_sha256": "d7f7cc034501912cb99b864fdae7cbfcb03121ed499a5476c2a906747a31f806",
+  "retriever": "TF-IDF + cosine similarity",
+  "k": 3,
+  "hits": 7,
+  "total": 8,
+  "recall_at_3": 0.875,
+  "results": [
+    {
+      "id": "RAG-01",
+      "question": "Mình nhận giày rồi, còn bao lâu để xin đổi sang cỡ khác?",
+      "reference": "[return#1]",
+      "retrieved": [
+        "[return#2]",
+        "[return#3]",
+        "[return#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-02",
+      "question": "Minh lo mang giay ra ngoai mot lan, gio con tra duoc khong?",
+      "reference": "[return#2]",
+      "retrieved": [
+        "[return#2]",
+        "[refund#2]",
+        "[shipping#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-03",
+      "question": "Yêu cầu hoàn tiền đã được duyệt, mấy ngày làm việc nữa mình nhận được tiền?",
+      "reference": "[refund#1]",
+      "retrieved": [
+        "[refund#1]",
+        "[return#3]",
+        "[refund#3]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-04",
+      "question": "Tien hoan co ve lai dung the minh da dung de tra don nay khong?",
+      "reference": "[refund#2]",
+      "retrieved": [
+        "[return#2]",
+        "[return#1]",
+        "[shipping#2]"
+      ],
+      "hit": false
+    },
+    {
+      "id": "RAG-05",
+      "question": "Gửi hàng tiêu chuẩn trong Việt Nam thì shop tính bao nhiêu tiền?",
+      "reference": "[shipping#1]",
+      "retrieved": [
+        "[shipping#1]",
+        "[shipping#2]",
+        "[warranty#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-06",
+      "question": "Tu luc shop gui di thi giao thuong bao lau moi toi?",
+      "reference": "[shipping#2]",
+      "retrieved": [
+        "[warranty#1]",
+        "[shipping#2]",
+        "[shipping#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-07",
+      "question": "Giày bị bong đế khi đi bình thường thì có được bảo hành không?",
+      "reference": "[warranty#1]",
+      "retrieved": [
+        "[warranty#1]",
+        "[return#2]",
+        "[warranty#2]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-08",
+      "question": "Hai ban chan minh dai ngan khac nhau, vay chon co giay the nao?",
+      "reference": "[faq#1]",
+      "retrieved": [
+        "[faq#1]",
+        "[faq#2]",
+        "[return#2]"
+      ],
+      "hit": true
+    }
+  ]
+}

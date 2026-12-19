@@ -61,6 +61,7 @@ class ReturnProposal(ToolModel):
     amount_vnd: Annotated[int, Field(ge=0)] | None = None
     verified_customer_id: NonEmptyText | None = None
     condition_met: bool | None = None
+    return_reason: NonEmptyText | None = None
     summary: NonEmptyText
 
 
@@ -81,12 +82,16 @@ def check_return_item(order: OrderDetails, intent: IntentExtraction) -> tuple[Or
     if not items:
         return None, "Sản phẩm hoặc cỡ đã mua không khớp với đơn hàng đã xác minh."
     if len(items) > 1:
-        return None, "Vui lòng gửi lại yêu cầu và nêu rõ mã SKU cùng cỡ giày đã mua."
+        return None, "Vui lòng nêu rõ mã SKU cùng cỡ giày đã mua."
     item = items[0]
+    if item.returned_quantity >= item.quantity:
+        return None, "Sản phẩm này đã được đổi hoặc hoàn tiền hết số lượng đã mua."
+    if item.returned_quantity and intent.quantity and intent.quantity > item.quantity - item.returned_quantity:
+        return None, f"Bạn chỉ còn {item.quantity - item.returned_quantity} đôi có thể đổi trả. Bạn muốn đổi trả mấy đôi?"
     if intent.quantity is None or intent.quantity > item.quantity:
         return None, "Số đôi muốn đổi trả vượt quá số đôi đã mua. Vui lòng kiểm tra số lượng."
     if intent.intent == "exchange_request" and intent.size == item.size and not report_defect(intent):
-        return None, "Cỡ muốn đổi trùng với cỡ đã mua. Vui lòng gửi lại yêu cầu với cỡ EU khác."
+        return None, "Cỡ muốn đổi trùng với cỡ đã mua. Bạn muốn đổi sang cỡ EU nào khác?"
     return item, ""
 
 

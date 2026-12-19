@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 from src.approval import ApprovalError, CHECKPOINT_DATABASE, handle_staff_action, submit_proposal, verify_staff
 from src.database import DEFAULT_DATABASE, open_database
-from src.graph import HelpdeskState, build_graph
+from src.graph import PHONE_IN_MESSAGE, HelpdeskState, build_graph
 from src.llm import ENV_FILE
 from src.run_log import DEFAULT_RUNS_DIR, RunLog
 
@@ -125,7 +125,14 @@ def main(argv: list[str] | None = None) -> int:
             run_id=str(run_id),
             message=message,
         )
-        result = graph.invoke(state, config={"configurable": {"thread_id": thread_id}, "run_id": run_id})
+        show_progress = sys.stdin.isatty() and sys.stderr.isatty()
+        if show_progress:
+            print("ARIDIS đang xử lý…", end="", file=sys.stderr, flush=True)
+        try:
+            result = graph.invoke(state, config={"configurable": {"thread_id": thread_id}, "run_id": run_id})
+        finally:
+            if show_progress:
+                print("\r" + " " * 24 + "\r", end="", file=sys.stderr, flush=True)
         proposal = result.get("return_proposal")
         if proposal is not None:
             try:
@@ -151,6 +158,17 @@ def main(argv: list[str] | None = None) -> int:
             message = input(prompt).strip()
             if message == "/exit":
                 return 0
+            if message.lower() == "/sdt":
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("error", GetPassWarning)
+                        message = getpass("Số điện thoại đặt hàng (nhập ẩn): ").strip()
+                except GetPassWarning:
+                    print("Terminal không hỗ trợ nhập ẩn. Hãy mở Windows Terminal.", file=sys.stderr)
+                    continue
+                if not PHONE_IN_MESSAGE.fullmatch(message):
+                    print("Bạn gõ /sdt rồi chỉ nhập số điện thoại nhé.", file=sys.stderr)
+                    continue
             if message:
                 respond(message)
     except EOFError:

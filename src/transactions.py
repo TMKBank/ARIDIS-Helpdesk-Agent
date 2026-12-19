@@ -78,7 +78,9 @@ def request_exchange(
 
 
 def proposal_hash(proposal: ReturnProposal) -> str:
-    return sha256(proposal.model_dump_json().encode()).hexdigest()
+    # Giữ nguyên mã đối chiếu cho đề xuất cũ chưa lưu lý do.
+    exclude = {"return_reason"} if proposal.return_reason is None else set()
+    return sha256(proposal.model_dump_json(exclude=exclude).encode()).hexdigest()
 
 
 def _has_staff_approval(proposal: ReturnProposal, checkpoint_path: Path) -> bool:

@@ -144,7 +144,13 @@ def handle_staff_action(
         if len(snapshot.interrupts) != 1:
             raise ApprovalError("Yêu cầu này không có điểm chờ phê duyệt.")
         if action == "xem":
-            return f"Yêu cầu {request_id} đang chờ duyệt cho đơn {proposal.order_number}.\n{proposal.summary}"
+            condition = "Khách xác nhận đủ điều kiện" if proposal.condition_met else "Chưa xác nhận đủ điều kiện"
+            reason = proposal.return_reason or "Chưa ghi nhận"
+            return (
+                f"Yêu cầu {request_id} đang chờ duyệt cho đơn {proposal.order_number}.\n"
+                f"Sản phẩm: {proposal.product_id} · EU {proposal.purchased_size} · {proposal.quantity} đôi\n"
+                f"Lý do khách cung cấp: {reason!r}\nTình trạng: {condition}\n{proposal.summary}"
+            )
 
         decision: Decision = "approved" if action == "duyet" else "rejected"
         # Quyết định đầu tiên được giữ nguyên khi hai phiên nhân viên xử lý cùng một yêu cầu.

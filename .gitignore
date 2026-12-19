@@ -1,7 +1,13 @@
 # Local configuration and environments
 .env
 .env.*
-!.env.example
+!/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.env
+.envrc
 .venv/
 venv/
 
@@ -24,6 +30,9 @@ htmlcov/
 # Local scratch data. Reviewed eval artifacts in runs/ can be tracked.
 .local/
 *.log
+*.zip
+*.mkv
+*.mp4
 /runs/local/
 
 # OS files

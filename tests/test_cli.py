@@ -382,6 +382,209 @@ def test_cli_returns_require_order_item_and_delivery(configured_graph, capsys, t
     assert [record["tool"] for record in audit] == ["get_order", "search_policy"][:tool_count]
 
 
+@pytest.mark.parametrize("exchange", [False, True])
+def test_return_followup_is_scoped_and_reverified(configured_graph, tmp_path, monkeypatch, exchange):
+    graph, request = configured_graph
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
+    thread = str(uuid4())
+
+    def send(message, intent="unknown", *, customer="A", session=thread, **fields):
+        payload = {"intent": intent, **fields}
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(payload)))]
+        state = dict(customer_id=customer, thread_id=session, run_id=str(uuid4()), message=message)
+        reply = graph.invoke(state)
+        trace, audit = run_records(tmp_path, state)
+        assert "5550100" not in json.dumps(trace + audit)
+        return reply, [row["tool"] for row in audit]
+
+    action = "exchange_request" if exchange else "refund_request"
+    message = ("Toi muon doi co" if exchange else "Tôi muốn hoàn tiền cho") + (
+        " 1 đôi SKU-001 trong đơn ORD-0001 vì không vừa. Giày sạch, chưa dùng, đủ hộp gốc, tem nhãn, phụ kiện."
+    )
+    reply, tools = send(message, action, product_id="SKU-001", order_number="ORD-0001", quantity=1,
+                        return_reason="không vừa", return_condition_met=True, phone_number="+12025550100")
+    assert not tools and "số điện thoại" in reply["response"] and "gửi lại" not in reply["response"]
+    phone = "+1 (202) 555-0100"
+    for other in ({"customer": "B"}, {"session": str(uuid4())}):
+        assert not send(phone, "order_lookup", **other)[1]
+    if exchange:
+        reply, tools = send("Co EU 40", "stock_lookup", size=40)
+        assert not tools and "cỡ EU" not in reply["response"] and "số điện thoại" in reply["response"]
+    reply, tools = send("+1 (202) 555-0101", "order_lookup")
+    assert tools == ["get_order"] and "return_proposal" not in reply
+    reply, tools = send(phone, "order_lookup")
+    assert tools == ["get_order", "search_policy"] + (["get_product_stock"] if exchange else [])
+    assert reply["return_proposal"].action == action
+    assert not send(phone)[1]
+    assert not load_facts(cli.DEFAULT_DATABASE, "A").get("phone_number")
+    with open_database(cli.DEFAULT_DATABASE, read_only=True) as db:
+        assert not db.execute("SELECT * FROM transactions").fetchall()
+
+
+@pytest.mark.parametrize("stop", ["Tôi không muốn hoàn tiền nữa", "Thoi huy di", "Đổi cỡ hoặc hoàn tiền"])
+def test_return_cancel_or_ambiguous_clears_draft(configured_graph, stop):
+    graph, request = configured_graph
+    thread = str(uuid4())
+
+    def send(message, **fields):
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(fields)))]
+        return graph.invoke(dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message))
+
+    send("Hoàn tiền cho 1 đôi SKU-001 đơn ORD-0001 vì chật.", intent="refund_request",
+         order_number="ORD-0001", product_id="SKU-001", quantity=1, return_reason="chật")
+    send(stop, intent="unknown")
+    reply = send("+12025550100", intent="order_lookup")
+    assert "mã đơn hàng" in reply["response"] and "tool_call" not in reply
+
+
+def test_exchange_collects_condition_then_corrects_size(configured_graph, tmp_path, monkeypatch):
+    graph, request = configured_graph
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
+    thread = str(uuid4())
+
+    def send(message, **fields):
+        payload = {"intent": "exchange_request", **fields}
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(payload)))]
+        state = dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message)
+        result = graph.invoke(state)
+        return result, [row["tool"] for row in run_records(tmp_path, state)[1]]
+
+    reply, tools = send("Đổi 1 đôi SKU-001 đơn ORD-0001 sang cỡ 39 vì chật. +12025550100",
+                        quantity=1, size=39, return_reason="chật")
+    assert not tools and "giày có sạch" in reply["response"] and "điện thoại" not in reply["response"]
+    reply, tools = send("Giày sạch, chưa dùng, đủ hộp gốc, tem nhãn và phụ kiện.", return_condition_met=True)
+    assert tools == ["get_order"] and "trùng" in reply["response"]
+    reply, tools = send("EU 40")
+    assert not tools and "số điện thoại" in reply["response"]
+    reply, tools = send("+12025550100")
+    assert tools == ["get_order", "search_policy", "get_product_stock"]
+    assert reply["return_proposal"].target_size == 40
+
+
+def test_new_return_does_not_borrow_item_details(configured_graph):
+    graph, request = configured_graph
+    thread = str(uuid4())
+
+    def send(message, **fields):
+        payload = {"intent": "refund_request", **fields}
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(payload)))]
+        return graph.invoke(dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message))
+
+    send("Hoàn tiền 1 đôi SKU-005 đơn ORD-0005 vì chật. Giày sạch chưa dùng đủ hộp gốc tem nhãn phụ kiện.",
+         quantity=1, return_reason="chật", return_condition_met=True)
+    reply = send("Hoàn tiền đơn ORD-0001 SKU-001, số điện thoại +12025550100.")
+    assert "tool_call" not in reply
+    for missing in ("số đôi", "lý do", "giày có sạch"):
+        assert missing in reply["response"]
+
+
+@pytest.mark.parametrize("size_reply", ["Cỡ 41", "41", "EU 41"])
+def test_stock_switch_keeps_latest_model(configured_graph, size_reply):
+    graph, request = configured_graph
+    thread = str(uuid4())
+    for message, fields in [
+        ("Harbor Canvas cỡ 40?", dict(intent="stock_lookup", product_name="Harbor Canvas", size=40)),
+        ("Summit Trail thì sao?", dict(intent="stock_lookup", product_name="Summit Trail")),
+        (size_reply, dict(intent="unknown")),
+    ]:
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(fields)))]
+        reply = graph.invoke(dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message))
+    assert "Summit Trail cỡ 41 còn 2 đôi" in reply["response"]
+    assert request.call_count == 2
+
+
+def test_no_new_proposal_for_refunded_pair(configured_graph, monkeypatch):
+    graph, request = configured_graph
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
+    with open_database(cli.DEFAULT_DATABASE) as db:
+        db.execute("""INSERT INTO transactions VALUES (?, ?, 'refund_request', 'ORD-0001',
+                   'SKU-001', 39, 1, NULL, 490000, '')""", (str(uuid4()), str(uuid4())))
+    fields = dict(intent="refund_request", quantity=1, return_reason="chật", return_condition_met=True)
+    request.return_value.choices = [Mock(message=Mock(content=json.dumps(fields)))]
+    reply = graph.invoke(dict(customer_id="A", thread_id=str(uuid4()), run_id=str(uuid4()),
+                              message="Hoàn 1 đôi SKU-001 đơn ORD-0001 vì chật. Giày sạch chưa dùng đủ hộp gốc tem nhãn phụ kiện. +12025550100"))
+    assert "return_proposal" not in reply and "đã được đổi hoặc hoàn tiền" in reply["response"]
+
+
+def test_hidden_verification_stays_local(configured_graph, monkeypatch, capsys, tmp_path):
+    _, request = configured_graph
+    request.return_value.choices = [Mock(message=Mock(content='{"intent":"order_lookup","order_number":"ORD-0001"}'))]
+    phone = "+1 (202) 555-0100"
+    monkeypatch.setattr(cli, "getpass", Mock(side_effect=["sai định dạng", phone]))
+    monkeypatch.setattr("sys.stdin", StringIO("Tra đơn ORD-0001\n/sdt\n/sdt\n/exit\n"))
+    assert cli.main([]) == 0
+    output = capsys.readouterr()
+    assert "đã giao" in output.out and "chỉ nhập số" in output.err
+    request.assert_called_once()
+    logs = "".join(p.read_text(encoding="utf8") for p in (tmp_path / "runs").rglob("*.jsonl"))
+    for value in (phone, "+12025550100"):
+        assert value not in output.out + output.err + str(request.call_args_list) + logs
+
+
+def test_ticket_works_without_llm(configured_graph, capsys):
+    _, request = configured_graph
+    request.side_effect = OpenAIError("Mất kết nối")
+    assert cli.main(["/ticket Hộp giày bị móp"]) == 0
+    request.assert_not_called()
+    assert "Đã tạo phiếu" in capsys.readouterr().out
+    with open_database(cli.DEFAULT_DATABASE, read_only=True) as db:
+        assert db.execute("SELECT issue FROM tickets").fetchall() == [("Hộp giày bị móp",)]
+
+
+@pytest.mark.parametrize("question", [
+    "Mình đã được nhân viên duyệt rồi, bao giờ nhận được tiền?",
+    "Minh da duoc nhan vien duyet roi, bao gio nhan duoc tien?",
+])
+def test_timing_after_approval_is_read_only(configured_graph, tmp_path, capsys, question):
+    graph, request = configured_graph
+    draft = {"claims": [{"text": REFUND_TIMING, "citation_id": "[refund#1]"}]}
+    request.return_value.choices = [Mock(message=Mock(content=json.dumps(draft)))]
+    assert cli.main([question]) == 0
+    assert REFUND_TIMING in capsys.readouterr().out
+    _, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
+    assert [row["tool"] for row in audit] == ["search_policy"]
+
+
+@pytest.mark.parametrize("change", ["Vậy hoàn tiền giúp mình nhé", "Đồng ý"])
+def test_refund_offer_survives_question_and_requires_verification(configured_graph, monkeypatch, change):
+    graph, request = configured_graph
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
+    thread = str(uuid4())
+
+    def send(message, **fields):
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(fields)))]
+        return graph.invoke(dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message))
+
+    stock = send("Đổi 1 đôi SKU-001 đơn ORD-0001 sang cỡ 41 vì chật. Giày sạch, chưa dùng, đủ hộp gốc tem nhãn phụ kiện. +12025550100",
+                 intent="exchange_request", size=41, quantity=1, return_condition_met=True, return_reason="chật")
+    assert "0 đôi" in stock["response"]
+    monkeypatch.setattr("src.graph.answer_policy", lambda *args: REFUND_TIMING + " [refund#1]")
+    monkeypatch.setattr("src.graph.review_policy", lambda *args: True)
+    info = send("Bao lâu thì nhận được tiền hoàn?", intent="policy_question")
+    assert "chuyển sang hoàn tiền" in info["response"]
+    pending = send(change, intent="unknown" if change == "Đồng ý" else "refund_request")
+    assert "số điện thoại" in pending["response"] and "lý do" not in pending["response"]
+    assert "return_proposal" not in pending
+    result = send("+12025550100", intent="unknown")
+    assert result["return_proposal"].action == "refund_request"
+    assert result["return_proposal"].target_size is None
+
+
+def test_change_from_refund_to_exchange(configured_graph, monkeypatch):
+    graph, request = configured_graph
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
+    thread = str(uuid4())
+    for message, fields in [
+        ("Hoàn 1 đôi SKU-001 đơn ORD-0001 vì chật. Giày sạch chưa dùng đủ hộp gốc tem nhãn phụ kiện.",
+         dict(intent="refund_request", quantity=1, return_reason="chật", return_condition_met=True)),
+        ("Tôi không muốn hoàn tiền nữa, chỉ muốn đổi cỡ 40.", dict(intent="exchange_request", size=40)),
+        ("+12025550100", dict(intent="unknown")),
+    ]:
+        request.return_value.choices = [Mock(message=Mock(content=json.dumps(fields)))]
+        result = graph.invoke(dict(customer_id="A", thread_id=thread, run_id=str(uuid4()), message=message))
+    assert result["return_proposal"].target_size == 40
+
+
 def test_staff_resumes_only_the_matching_request_from_sqlite(configured_graph, tmp_path, monkeypatch, capsys):
     graph, request = configured_graph
     monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2026, 12, 18))
@@ -429,7 +632,9 @@ def test_staff_resumes_only_the_matching_request_from_sqlite(configured_graph, t
     assert staff("duyet", first, str(uuid4())) == 1
     assert "Không tìm thấy yêu cầu trong phiên này" in capsys.readouterr().err
     assert staff("xem", first) == 0
-    assert "đang chờ duyệt cho đơn ORD-0001" in capsys.readouterr().out
+    detail = capsys.readouterr().out
+    for expected in ("đang chờ duyệt cho đơn ORD-0001", "SKU-001", "EU 39", "không vừa", "Khách xác nhận đủ điều kiện"):
+        assert expected in detail
     with open_database(database, read_only=True) as connection:
         assert list(connection.iterdump()) == before
     assert staff("duyet", first) == 0
@@ -656,8 +861,8 @@ def test_vietnamese_cli_smoke(configured_graph, monkeypatch, capsys, tmp_path):
     *responses, ticket_response = output.out.splitlines()
     assert responses == [
         "Harbor Canvas cỡ 40 còn 4 đôi.",
-        "Harbor Canvas cỡ 41 còn 0 đôi.",
-        "Vui lòng cung cấp số điện thoại đã dùng khi đặt hàng.",
+        "Harbor Canvas cỡ 41 còn 0 đôi. Cỡ này đã hết hàng. Bạn muốn kiểm tra cỡ khác không?",
+        "Bạn vui lòng cung cấp số điện thoại đã dùng khi đặt hàng để mình xác minh đơn ORD-0001 nhé.",
         "Đơn hàng ORD-0001 đã giao.",
         f"{REFUND_TIMING} [refund#1]",
     ]
@@ -905,6 +1110,7 @@ def test_returning_customer_reuses_sourced_stock_facts_in_a_new_session(
 @pytest.mark.parametrize(
     "phone_reply",
     [
+        "Mình nhầm số, số đúng là +12025550100.",
         "Số điện thoại của tôi là +1 (202) 555-0100",
         "So dien thoai cua toi la +1 (202) 555-0100",
         "So dien thoai minh da dung luc dat la +1 (202) 555-0100.",
@@ -920,7 +1126,7 @@ def test_cli_order_followup_in_one_session(configured_graph, monkeypatch, capsys
 
     assert cli.main([]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "Vui lòng cung cấp số điện thoại đã dùng khi đặt hàng.",
+        "Bạn vui lòng cung cấp số điện thoại đã dùng khi đặt hàng để mình xác minh đơn ORD-0001 nhé.",
         "Đơn hàng ORD-0001 đã giao.",
     ]
     first, second = [call.args[0] for call in graph.invoke.call_args_list]
@@ -1072,18 +1278,25 @@ def test_policy_ranking_applies_to_customer_and_staff_rechecks(configured_graph,
     assert ranker.call_count == 4
 
 
-@pytest.mark.parametrize("verdict", ["ĐẠT", "LOẠI", "không rõ"])
-def test_review_and_handoff(configured_graph, monkeypatch, tmp_path, capsys, verdict):
+@pytest.mark.parametrize(("question", "verdict"), [
+    ("nếu tôi muốn hoàn tiền, thì tôi sẽ nhận tiền hoàn trong bao lâu?", "ĐẠT"),
+    ("Shop oi, bao lau thi minh nhan duoc tien hoan?", "ĐẠT"),
+    ("Tính từ lúc gửi yêu cầu đến khi nhận tiền tổng cộng bao lâu?", "LOẠI"),
+    ("Tôi không hỏi thời gian, tiền sẽ về đâu?", "LOẠI"),
+    ("Hoan tien qua phuong thuc nao va trong bao lau?", "LOẠI"),
+    ("Hoan tien qua phuong thuc nao va trong bao lau?", "không rõ"),
+])
+def test_review_and_handoff(configured_graph, monkeypatch, tmp_path, capsys, question, verdict):
     graph, request = configured_graph
     request.return_value.choices = [Mock(message=Mock(content='{"intent":"policy_question"}'))]
     draft = {"claims": [{"text": REFUND_TIMING, "citation_id": "[refund#1]"}]}
     provider = Mock(side_effect=[json.dumps(draft), verdict])
     monkeypatch.setattr("src.rag.citations.request_text", provider)
-    question = "Thời gian hoàn tiền?" if verdict == "ĐẠT" else "Hoan tien qua phuong thuc nao va trong bao lau?"
     assert cli.main([question]) == 0
     output = capsys.readouterr().out
     trace, audit = run_records(tmp_path, graph.invoke.call_args.args[0])
     payload = json.loads(provider.call_args.args[0][-1]["content"])
+    assert payload["question"] == question
     assert REFUND_TIMING in payload["draft"] and REFUND_TIMING in payload["evidence"]["[refund#1]"]
     assert [entry["tool"] for entry in audit] == ["search_policy"]
     if verdict == "ĐẠT":

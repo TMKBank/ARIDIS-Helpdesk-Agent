@@ -1,0 +1,9 @@
+{"timestamp": "2026-12-19T16:02:15.765303+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "run_started"}
+{"timestamp": "2026-12-19T16:02:15.765303+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-19T16:02:15.853093+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-19T16:02:15.873641+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T16:02:15.874161+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T16:02:15.876712+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T16:02:15.876712+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "policy_retrieval", "citation_ids": ["[refund#1]", "[shipping#2]", "[warranty#2]"]}
+{"timestamp": "2026-12-19T16:02:16.070205+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "reviewer", "outcome": "accepted"}
+{"timestamp": "2026-12-19T16:02:16.071208+00:00", "run_id": "622b929d-f44f-42a5-9a4d-76ccb7d1fe63", "event": "run_finished", "outcome": "success", "steps": 3}

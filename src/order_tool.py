@@ -23,6 +23,7 @@ class OrderItem(ToolModel):
     product_name: ProductName
     size: ShoeSize
     quantity: Annotated[int, Field(gt=0)]
+    returned_quantity: Annotated[int, Field(ge=0)] = 0
     unit_price_vnd: Annotated[int, Field(ge=0)]
 
 
@@ -66,10 +67,16 @@ def get_order(
                     error="order_not_verified",
                     hint="Vui lòng kiểm tra mã đơn hàng và số điện thoại đã dùng khi đặt hàng.",
                 )
+            # Cơ sở dữ liệu cũ có thể chưa tạo bảng giao dịch.
+            returned = "0"
+            if connection.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='transactions'").fetchone():
+                returned = """(SELECT COALESCE(SUM(t.quantity), 0) FROM transactions t
+                               WHERE t.order_number = order_items.order_number
+                                 AND t.product_id = order_items.product_id AND t.purchased_size = order_items.size)"""
             items = connection.execute(
-                """
+                f"""
                 SELECT order_items.product_id, products.name AS product_name,
-                       order_items.size, order_items.quantity, order_items.unit_price_vnd
+                       order_items.size, order_items.quantity, order_items.unit_price_vnd, {returned} AS returned_quantity
                 FROM order_items
                 JOIN products ON products.product_id = order_items.product_id
                 WHERE order_items.order_number = ?

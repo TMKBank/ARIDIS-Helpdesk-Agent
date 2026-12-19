@@ -68,9 +68,18 @@ RETRY_PROMPT = SYSTEM_PROMPT + (
 
 
 def extract_intent(
-    message: str, env_file: Path = ENV_FILE, *, run_log: RunLog | None = None
+    message: str, env_file: Path = ENV_FILE, *, run_log: RunLog | None = None,
+    pending_return: str | None = None,
 ) -> IntentExtraction:
-    prompt = SYSTEM_PROMPT
+    context = ""
+    if pending_return:
+        context = (
+            f"\nKhách đang bổ sung yêu cầu {pending_return}. Nếu khách cung cấp hoặc sửa chi tiết "
+            "như số điện thoại, mã đơn, số đôi, lý do, tình trạng giày hay cỡ muốn đổi, "
+            "giữ ý định đó và chỉ trích xuất trường có trong lượt mới. "
+            "Nếu khách hủy, hỏi việc khác hoặc bắt đầu yêu cầu khác, phân loại theo tin nhắn mới."
+        )
+    prompt = SYSTEM_PROMPT + context
     retries_remaining = MAX_SCHEMA_RETRIES
     while True:
         attempt = MAX_SCHEMA_RETRIES - retries_remaining + 1
@@ -92,7 +101,7 @@ def extract_intent(
             if retries_remaining == 0:
                 raise
             retries_remaining -= 1
-            prompt = RETRY_PROMPT
+            prompt = RETRY_PROMPT + context
         else:
             if run_log is not None:
                 run_log.intent_attempt(attempt, "success")

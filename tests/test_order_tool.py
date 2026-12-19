@@ -32,6 +32,7 @@ def test_get_order_returns_only_verified_order_and_audits_every_attempt(tmp_path
                 "product_name": "Harbor Canvas",
                 "size": 39,
                 "quantity": 1,
+                "returned_quantity": 0,
                 "unit_price_vnd": 490_000,
             }],
         },
