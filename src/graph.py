@@ -2,6 +2,8 @@
 
 import re
 import sqlite3
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict
@@ -72,6 +74,19 @@ REFUND_TIMING_QUESTION = re.compile(
     r"(?:thi )?(?:bao gio|khi nao|bao lau|may ngay|bao nhieu ngay)(?: nua)?(?: thi)?"
     r"(?: (?:minh|toi|em))?(?: se)? (?:nhan(?: duoc)? tien(?: hoan)?|tien (?:hoan )?ve)(?: a)?[?.!]*"
 )
+REFUND_WAIT = re.compile(r"\b(?:bao lau|khi nao|bao gio|may ngay|bao nhieu ngay)\b")
+CONDITION_PARTS = {
+    "giày có sạch": r"\b(?:giay (?:van |con )*|^)sach\b",
+    "chưa qua sử dụng": r"\bchua (?:tung |qua )?(?:su dung|dung|mang|di|sai)\b",
+    "hộp gốc": r"\bhop (?:goc|ban dau)\b",
+    "tem nhãn": r"\btem nhan\b",
+    "phụ kiện": r"\bphu kien\b",
+}
+CONDITION_PREFIX = "Bạn xác nhận giúp mình, "
+CONDITION_FAILED = re.compile(
+    r"\b(?:khong (?:con )?sach|giay da (?:qua )?(?:su dung|dung)|da mang ngoai troi|"
+    r"(?:thieu|mat|khong con|khong co) (?:du )?(?:hop|tem|nhan|phu kien))\b"
+)
 PHONE_NUMBER = TypeAdapter(PhoneNumber)
 PHONE_IN_MESSAGE = re.compile(r"(?<![\w+])\+?\(?[0-9](?:[ ().-]*[0-9]){7,14}(?!\w|[ ().-]*[0-9])")
 PHONE_LABEL = re.compile(
@@ -98,6 +113,53 @@ VI_STOCK_FOLLOWUP = re.compile(
 )
 
 
+class ReturnDraft(IntentExtraction):
+    # Lưu riêng các điều kiện đã xác nhận, không thêm trường vào lược đồ gửi cho LLM.
+    confirmed: frozenset[str] = frozenset()
+
+    def condition_question(self) -> str:
+        missing = [part for part in CONDITION_PARTS if part not in self.confirmed]
+        packaging = [part for part in missing if part in ("hộp gốc", "tem nhãn", "phụ kiện")]
+        details = [part for part in missing if part not in packaging]
+        if packaging:
+            details.append("còn đủ " + ", ".join(packaging))
+        if details and "giày có sạch" not in missing:
+            details[0] = "giày " + details[0]
+        if len(details) == 3:
+            return f"{details[0]}, {details[1]} và {details[2]}"
+        return " và ".join(details)
+
+
+@dataclass
+class Conversation:
+    """Chỉ tồn tại trong phiên CLI. Không lưu lịch sử hay số xác minh vào SQLite."""
+
+    history: deque[tuple[str, str]] = field(default_factory=lambda: deque(maxlen=12))
+    order: str | None = None
+    phone: str | None = field(default=None, repr=False)
+    single_item: OrderItem | None = None
+    draft: ReturnDraft | None = None
+    refund_offer: bool = False
+    stock: dict[str, str] | None = None
+    stock_size: int | None = None
+    waiting_phone: str | None = field(default=None, repr=False)
+    policy_topic: str | None = None
+    awaiting_condition: bool = False
+
+    def focus_order(self, number: str | None) -> None:
+        if self.order is not None or number is None:
+            self.waiting_phone = None
+        if self.order != number and self.order is not None:
+            self.history.clear()
+            self.draft = None
+            self.refund_offer = False
+            self.policy_topic = None
+            self.awaiting_condition = False
+        self.order = number
+        self.phone = None
+        self.single_item = None
+
+
 class HelpdeskState(TypedDict):
     customer_id: str
     thread_id: str
@@ -114,6 +176,7 @@ class HelpdeskState(TypedDict):
     return_proposal: NotRequired[ReturnProposal]
     draft: NotRequired[str | None]
     passages: NotRequired[list[PolicyPassage]]
+    policy_question: NotRequired[str]
     response: NotRequired[str]
     error_code: NotRequired[int]
 
@@ -122,15 +185,14 @@ def build_graph(
     env_file: Path = ENV_FILE, *, runs_dir: Path = DEFAULT_RUNS_DIR, database_path: Path = DEFAULT_DATABASE,
     request_date: date | None = None,
 ):
-    # Chỉ giữ yêu cầu chưa đủ thông tin trong vòng đời của phiên CLI.
-    pending: dict[tuple[str, str], IntentExtraction] = {}
-    refund_offers: set[tuple[str, str]] = set()
-    stock_drafts: dict[tuple[str, str], dict[str, str]] = {}
+    sessions: dict[tuple[str, str], Conversation] = defaultdict(Conversation)
+
+    def session(state: HelpdeskState) -> Conversation:
+        return sessions[state["customer_id"], state["thread_id"]]
 
     def save_retry(state: HelpdeskState, log: RunLog, intent: IntentExtraction) -> None:
-        # Mỗi lần tra lại đơn phải nhận số điện thoại mới từ khách.
-        draft = intent.model_copy(update={"phone_number": None})
-        pending[state["customer_id"], state["thread_id"]] = draft
+        draft = intent.model_copy(update={"phone_number": session(state).phone})
+        session(state).draft = draft
         log.memory_event("saved", len(draft.model_dump(exclude_none=True)))
 
     def read_memory(state: HelpdeskState, run_log: RunLog) -> dict[str, CustomerFact]:
@@ -159,30 +221,49 @@ def build_graph(
         if timing_question:
             reason = None
         run_log.injection_decision("customer_message", reason)
-        key = (state["customer_id"], state["thread_id"])
         if reason is not None:
-            pending.pop(key, None)
-            refund_offers.discard(key)
+            sessions.pop((state["customer_id"], state["thread_id"]), None)
             run_log.finished("blocked", steps=0)
             return {"response": REFUSALS[reason], "steps": 0}
         if timing_question:
             return {"extracted_intent": IntentExtraction(intent="policy_question")}
         if message.lower().startswith("/ticket ") and _ticket_issue(message):
             return {"extracted_intent": IntentExtraction(intent="create_ticket")}
-        previous = pending.get(key)
+        chat = session(state)
+        numbers = {m[0].upper() for m in ORDER_IN_MESSAGE.finditer(message)}
+        if len(numbers) > 1:
+            sessions.pop((state["customer_id"], state["thread_id"]), None)
+            run_log.finished("success", steps=0)
+            return {"steps": 0, "response": "Bạn muốn kiểm tra đơn nào trước? Gửi mình một mã đơn hàng nhé."}
+        if numbers and chat.order not in numbers:
+            chat.focus_order(next(iter(numbers)))
+        if not numbers and re.search(r"\bdon (?:hang )?khac\b", fold_vietnamese(message)):
+            chat.focus_order(None)
+            run_log.finished("success", steps=0)
+            return {"steps": 0, "response": "Bạn gửi mình mã đơn khác và số điện thoại đặt đơn đó nhé."}
+        previous = chat.draft
+        if ORDER_IN_MESSAGE.fullmatch(message) and not previous:
+            return {"extracted_intent": IntentExtraction(intent="order_lookup", order_number=chat.order)}
         if PHONE_IN_MESSAGE.fullmatch(message):
             return {"extracted_intent": IntentExtraction(intent=previous.intent if previous else "order_lookup")}
-        size_reply = SIZE_REPLY.fullmatch(fold_vietnamese(message))
+        folded = fold_vietnamese(message)
+        if previous and chat.awaiting_condition:
+            if re.fullmatch(r"(?:co|dung roi|vang|khong|du dieu kien(?: hoan(?: tien)?)?)(?: a| nhe)?[.!]*", folded):
+                return {"extracted_intent": IntentExtraction(
+                    intent=previous.intent, return_condition_met=not folded.startswith("khong"),
+                )}
+        size_reply = SIZE_REPLY.fullmatch(folded)
         if size_reply:
             size = int(size_reply[1])
             if previous and previous.intent == "exchange_request":
                 return {"extracted_intent": IntentExtraction(intent="exchange_request", size=size)}
-            if not previous and key in stock_drafts:
+            if not previous and chat.stock:
                 run_log.memory_event("reused", 1)
-                return {"extracted_intent": IntentExtraction(intent="stock_lookup", size=size, **stock_drafts[key])}
+                return {"extracted_intent": IntentExtraction(intent="stock_lookup", size=size, **chat.stock)}
         try:
             intent = extract_intent(
                 state["message"], env_file, run_log=run_log, pending_return=previous.intent if previous else None,
+                history=tuple(chat.history),
             )
         except LLMError as error:
             run_log.finished("provider_error")
@@ -215,12 +296,9 @@ def build_graph(
         message = state["message"].strip()
         ticket_issue = _ticket_issue(message)
         intent = state["extracted_intent"]
-        key = (state["customer_id"], state["thread_id"])
-        previous = pending.pop(key, None)
-        offered = key in refund_offers
-        refund_offers.discard(key)
-        if intent.intent not in ("stock_lookup", "unknown", "policy_question"):
-            stock_drafts.pop(key, None)
+        chat = session(state)
+        previous = chat.draft
+        offered = chat.refund_offer
         if ticket_issue:
             return {"steps": steps, "tool_call": ("create_ticket", {"issue": ticket_issue})}
 
@@ -229,11 +307,13 @@ def build_graph(
         phones = list(PHONE_IN_MESSAGE.finditer(message))
         if len(phones) == 1 and re.search(r"\b(?:nham so|so dung|sua so|dinh chinh|so dat don)\b", folded):
             phone_only = phones[0]
-        if previous and intent.intent == "policy_question" and not RETURN_NEGATION.search(folded):
-            pending[key] = previous
-            if offered:
-                refund_offers.add(key)
-            return {"steps": steps, "tool_call": ("search_policy", {"query": message})}
+        if phones or re.search(r"\b(?:nham so|sua so|doi so|sai so|so dung|so khac)\b", folded):
+            chat.phone = None
+            chat.single_item = None
+            chat.waiting_phone = None
+            if previous:
+                previous = previous.model_copy(update={"phone_number": None})
+                chat.draft = previous
         if previous and offered and re.fullmatch(
             r"(?:co|vang|ok|duoc|dong y|toi dong y|minh dong y)(?: nhe| a)?[.!]*", folded
         ):
@@ -241,14 +321,19 @@ def build_graph(
         switch = _switch_action(folded) if previous else None
         if switch:
             intent = intent.model_copy(update={"intent": switch})
-        if previous and not switch and (RETURN_NEGATION.search(folded) or re.search(
+        cancelled = not switch and (RETURN_NEGATION.search(folded) or re.search(
             r"\b(?:huy|thoi khoi|khong can nua|dung lai|doi y roi)\b", folded
-        )):
+        ))
+        if previous and (cancelled or AMBIGUOUS_ACTION.search(folded)):
+            chat.draft = None
+            chat.refund_offer = False
+            chat.history.clear()
+            if not chat.phone:
+                chat.focus_order(None)
             run_log.finished("success", steps=steps)
-            return {"steps": steps, "response": "Đã dừng yêu cầu đổi trả đang nhập."}
-        if previous and AMBIGUOUS_ACTION.search(folded):
-            run_log.finished("success", steps=steps)
-            return {"steps": steps, "response": "Bạn muốn đổi cỡ hay yêu cầu hoàn tiền? Vui lòng chọn một phương án."}
+            response = ("Đã dừng yêu cầu đổi trả đang nhập." if cancelled else
+                        "Bạn muốn đổi cỡ hay yêu cầu hoàn tiền? Vui lòng chọn một phương án.")
+            return {"steps": steps, "response": response}
         if previous:
             if phone_only and not ORDER_IN_MESSAGE.search(message) and not SKU_IN_MESSAGE.search(message):
                 intent = IntentExtraction(intent=previous.intent)
@@ -262,6 +347,11 @@ def build_graph(
             stock_followup = STOCK_FOLLOWUP.search(message)
         followup_size = stock_followup["size"] if stock_followup else None
         route = intent.intent
+        if route in ("refund_request", "unknown") and REFUND_WAIT.search(folded) and (
+            re.search(r"\b(?:nhan (?:duoc )?tien|tien hoan|tien ve)\b", folded)
+            or (previous and previous.intent == "refund_request" and len(folded.split()) <= 6)
+        ):
+            route = "policy_question"
         if route == "unknown":
             if phone_only or ORDER_FOLLOWUP.fullmatch(folded):
                 route = "order_lookup"
@@ -269,27 +359,27 @@ def build_graph(
                 route = "stock_lookup"
         match route:
             case "order_lookup":
-                order_number = intent.order_number
-                mentioned_orders = {match[0].upper() for match in ORDER_IN_MESSAGE.finditer(message)}
-                phone = _normalize_phone(phone_only[0]) if phone_only else intent.phone_number
-                if len(phones) != 1 or not phone or not any(
-                    _normalize_phone(match[0]) == phone for match in PHONE_IN_MESSAGE.finditer(message)
-                ):
-                    phone = None
+                mentioned_order = ORDER_IN_MESSAGE.search(message)
+                order_number = chat.order
+                phone = None
+                if len(phones) == 1:
+                    phone = _validated_phone(phones[0][0])
                 response = "Bạn vui lòng cung cấp mã đơn hàng và số điện thoại đã dùng khi đặt hàng nhé."
-                if order_number is not None and mentioned_orders == {order_number}:
-                    if phone is None:
-                        remember(state, run_log, {"order_number": order_number}, "customer_message")
-                        response = f"Bạn vui lòng cung cấp số điện thoại đã dùng khi đặt hàng để mình xác minh đơn {order_number} nhé."
-                elif not mentioned_orders:
+                if not order_number and not mentioned_order:
                     saved_order = read_memory(state, run_log).get("order_number")
                     order_number = saved_order.value if saved_order else None
-                    if saved_order and phone:
+                if not order_number and phone:
+                    chat.waiting_phone = phone
+                    response = "Mình đã nhận số điện thoại. Bạn vui lòng cung cấp mã đơn hàng nhé."
+                if order_number:
+                    if not phones and chat.order == order_number:
+                        phone = chat.phone or chat.waiting_phone
+                    if phone and (not mentioned_order or not phones):
                         run_log.memory_event("reused", 1)
-                    elif saved_order:
-                        response = "Vui lòng cung cấp số điện thoại đã dùng khi đặt hàng."
-                else:
-                    order_number = None
+                    if not phone and mentioned_order:
+                        remember(state, run_log, {"order_number": order_number}, "customer_message")
+                    if not phone:
+                        response = f"Bạn vui lòng cung cấp số điện thoại đã dùng khi đặt hàng để mình xác minh đơn {order_number} nhé."
                 if order_number and phone:
                     return {
                         "steps": steps,
@@ -303,9 +393,11 @@ def build_graph(
                 }
                 size = int(followup_size) if followup_size else intent.size
                 if product:
-                    stock_drafts[key] = product
-                elif stock_followup and key in stock_drafts:
-                    product = stock_drafts[key]
+                    chat.stock = product
+                    chat.stock_size = None
+                elif (stock_followup or size is not None) and chat.stock:
+                    product = chat.stock
+                    size = size if size is not None else chat.stock_size
                     run_log.memory_event("reused", 1)
                 if not product and stock_followup:
                     facts = read_memory(state, run_log)
@@ -325,21 +417,47 @@ def build_graph(
             case "create_ticket":
                 response = "Để tạo phiếu hỗ trợ, nhập /ticket rồi mô tả vấn đề bạn gặp phải."
             case "policy_question":
-                return {"steps": steps, "tool_call": ("search_policy", {"query": message})}
+                question = _policy_followup(message, chat)
+                return {
+                    "steps": steps, "policy_question": question,
+                    "extracted_intent": IntentExtraction(intent="policy_question"),
+                    "tool_call": ("search_policy", {"query": question}),
+                }
             case "refund_request" | "exchange_request":
                 if not switch and RETURN_NEGATION.search(folded):
                     response = "Bạn có thể gửi yêu cầu mới nếu muốn đổi cỡ hoặc hoàn tiền."
                 elif AMBIGUOUS_ACTION.search(folded):
                     response = "Bạn muốn đổi cỡ hay yêu cầu hoàn tiền? Vui lòng chọn một phương án."
                 else:
+                    chat.draft = None
+                    chat.refund_offer = False
                     if previous and previous.intent != route:
-                        previous = previous.model_copy(update={"size": None, "phone_number": None})
-                    intent = _return_details(intent, message, previous)
+                        previous = previous.model_copy(update={"size": None})
+                    intent = _return_details(intent, message, previous, chat.awaiting_condition)
+                    if chat.order and not intent.order_number and not ORDER_IN_MESSAGE.search(message):
+                        intent = intent.model_copy(update={"order_number": chat.order})
+                    phone = chat.phone or chat.waiting_phone
+                    if chat.order and intent.order_number == chat.order and phone and not phones:
+                        fields = {"phone_number": phone}
+                        chat.waiting_phone = None
+                        item = chat.single_item
+                        if item and not (intent.product_id or intent.product_name or SKU_IN_MESSAGE.search(message)):
+                            fields["product_id"] = item.product_id
+                        intent = intent.model_copy(update=fields)
+                        if (
+                            item and intent.quantity is None and item.quantity - item.returned_quantity == 1
+                            and (not intent.product_id or intent.product_id == item.product_id)
+                            and (not intent.product_name or fold_vietnamese(intent.product_name) == fold_vietnamese(item.product_name))
+                            and (intent.product_id or intent.product_name)
+                            and intent.purchased_size in (None, item.size)
+                        ):
+                            intent = intent.model_copy(update={"quantity": 1})
+                        run_log.memory_event("reused", len(fields))
                     if previous:
                         run_log.memory_event("reused", len(previous.model_dump(exclude_none=True)))
                     arguments, response = _return_arguments(intent)
                     if arguments is None:
-                        pending[key] = intent
+                        chat.draft = intent
                         run_log.memory_event("saved", len(intent.model_dump(exclude_none=True)))
                     else:
                         return {
@@ -377,6 +495,13 @@ def build_graph(
                 case "get_order":
                     order = get_order(arguments, run_log, database_path=database_path)
                     result = order
+                    chat = session(state)
+                    chat.focus_order(str(arguments["order_number"]))
+                    chat.waiting_phone = None
+                    if order.ok:
+                        chat.phone = str(arguments["phone_number"])
+                        if len(order.data.items) == 1:
+                            chat.single_item = order.data.items[0]
                     if not order.ok and intent.intent in (
                         "refund_request", "exchange_request"
                     ):
@@ -388,7 +513,6 @@ def build_graph(
                             item, response = check_return_item(order.data, intent)
                             if item is None and any(i.returned_quantity < i.quantity for i in order.data.items):
                                 save_retry(state, run_log, intent)
-                                response += " Khi tra lại đơn, bạn vui lòng cung cấp lại số điện thoại đặt hàng."
                             if item is not None:
                                 query = RETURN_POLICY_QUERY
                                 if report_defect(intent):
@@ -421,14 +545,16 @@ def build_graph(
                                 )
                             else:
                                 save_retry(state, run_log, intent)
-                                refund_offers.add((state["customer_id"], state["thread_id"]))
+                                session(state).refund_offer = True
                                 response = (
                                     f"Cỡ {stock.data.size} hiện còn {stock.data.quantity} đôi, chưa đủ số lượng muốn đổi. "
                                     "Bạn có muốn yêu cầu hoàn tiền để nhân viên xem xét không?"
                                 )
                                 response += "\n" + state["return_evidence"]
                         else:
-                            stock_drafts.pop((state["customer_id"], state["thread_id"]), None)
+                            chat = session(state)
+                            chat.stock = {"product_id": stock.data.product_id}
+                            chat.stock_size = stock.data.size
                             remember(state, run_log, {"product_id": stock.data.product_id, "size": str(stock.data.size)}, name)
                             response = f"{stock.data.product_name} cỡ {stock.data.size} còn {stock.data.quantity} đôi."
                             if stock.data.quantity == 0:
@@ -476,7 +602,7 @@ def build_graph(
                                 state, "refund_request", response, intent.quantity, amount_vnd=amount,
                             )
                     elif policy.ok:
-                        response = answer_policy(state["message"], policy.data.passages, env_file)
+                        response = answer_policy(str(arguments["query"]), policy.data.passages, env_file)
                         return {**update, "draft": response, "passages": policy.data.passages}
         except LLMError as error:
             run_log.handoff_event("offered")
@@ -501,7 +627,7 @@ def build_graph(
                 response = f"ARIDIS chưa thể hoàn tất yêu cầu. {result.hint}"
             if name == "get_product_stock" and "return_evidence" in state:
                 save_retry(state, run_log, intent)
-                response += " Bạn có thể chọn cỡ khác và gửi lại số điện thoại để xác minh."
+                response += " Bạn có thể chọn cỡ khác nhé."
             if name == "search_policy":
                 run_log.handoff_event("offered")
                 response += HANDOFF_HINT
@@ -520,7 +646,7 @@ def build_graph(
             return {"response": HANDOFF, "error_code": 1}
         steps += 1
         try:
-            accepted = draft and review_policy(state["message"], draft, state["passages"], env_file)
+            accepted = draft and review_policy(state.get("policy_question", state["message"]), draft, state["passages"], env_file)
         except LLMError as error:
             log.review_event("provider_error")
             log.finished("provider_error", steps=steps)
@@ -528,18 +654,35 @@ def build_graph(
         log.review_event("accepted" if accepted else "rejected" if draft else "no_evidence")
         log.finished("success" if accepted else "unavailable", steps=steps)
         response = draft if accepted else HANDOFF
-        key = (state["customer_id"], state["thread_id"])
-        if previous := pending.get(key):
-            if key in refund_offers:
+        chat = session(state)
+        if accepted:
+            chat.policy_topic = next((topic for doc, topic in (
+                ("refund", "hoàn tiền"), ("return", "đổi trả"), ("shipping", "giao hàng"), ("warranty", "bảo hành")
+            ) if f"[{doc}#" in response), None)
+        if previous := chat.draft:
+            if chat.refund_offer:
                 response += "\nBạn có muốn chuyển sang hoàn tiền cho đôi giày vừa hỏi không?"
             else:
                 _, question = _return_arguments(previous)
                 response += "\nĐể tiếp tục đổi trả, " + question[:1].lower() + question[1:]
         return {"response": response, "steps": steps}
 
+    def remember_turn(state: HelpdeskState) -> dict[str, object]:
+        chat = session(state)
+        chat.awaiting_condition = bool(
+            chat.draft and CONDITION_PREFIX.casefold() in state["response"].casefold()
+        )
+        if not state.get("error_code") and not _ticket_issue(state["message"].strip()):
+            history = chat.history
+            history.append(("user", PHONE_IN_MESSAGE.sub("[đã ẩn]", state["message"])[:400]))
+            history.append(("assistant", PHONE_IN_MESSAGE.sub("[đã ẩn]", state["response"])[:400]))
+        return {}
+
     graph = StateGraph(HelpdeskState)
+    graph.add_node("remember_turn", remember_turn)
+    graph.add_edge("remember_turn", END)
     graph.add_node("reviewer", reviewer)
-    graph.add_edge("reviewer", END)
+    graph.add_edge("reviewer", "remember_turn")
     graph.add_node("classify_message", classify_message)
     graph.add_node("route_message", route_message)
     graph.add_node("run_tool", run_tool)
@@ -548,13 +691,24 @@ def build_graph(
         "classify_message", lambda state: "response" in state, {True: END, False: "route_message"}
     )
     graph.add_conditional_edges(
-        "route_message", lambda state: "response" in state, {True: END, False: "run_tool"}
+        "route_message", lambda state: "response" in state, {True: "remember_turn", False: "run_tool"}
     )
     graph.add_conditional_edges(
-        "run_tool", lambda state: "reviewer" if "draft" in state else END if "response" in state else "run_tool",
-        ["reviewer", END, "run_tool"],
+        "run_tool", lambda state: "reviewer" if "draft" in state else "remember_turn" if "response" in state else "run_tool",
+        ["reviewer", "remember_turn", "run_tool"],
     )
     return graph.compile()
+
+
+def _policy_followup(message: str, chat: Conversation) -> str:
+    topic = chat.policy_topic
+    if chat.draft:
+        topic = "hoàn tiền" if chat.draft.intent == "refund_request" else "đổi cỡ"
+    folded = fold_vietnamese(message)
+    if topic and re.search(r"\b(?:bao lau|may ngay|khi nao|bao gio|phi|dieu kien|the nao)\b", folded):
+        if not re.search(r"\b(?:hoan|tra hang|doi co|doi tra|bao hanh|giao hang|van chuyen)\b", folded):
+            return f"{topic.capitalize()} · {message}"
+    return message
 
 
 def _switch_action(message: str) -> str | None:
@@ -568,6 +722,13 @@ def _switch_action(message: str) -> str | None:
     if match:
         return "refund_request" if match[1] == "hoan tien" else "exchange_request"
     return None
+
+
+def _validated_phone(value: str) -> str | None:
+    try:
+        return PHONE_NUMBER.validate_python(_normalize_phone(value))
+    except ValidationError:
+        return None
 
 
 def _normalize_phone(value: str) -> str:
@@ -597,7 +758,9 @@ def _return_proposal(
     )
 
 
-def _return_details(intent: IntentExtraction, message: str, previous: IntentExtraction | None) -> IntentExtraction:
+def _return_details(
+    intent: IntentExtraction, message: str, previous: ReturnDraft | None, awaiting_condition: bool,
+) -> ReturnDraft:
     """Chỉ ghép các trường khách đã cung cấp trong cùng yêu cầu."""
     values = intent.model_dump(exclude_none=True)
     folded = fold_vietnamese(message)
@@ -609,10 +772,7 @@ def _return_details(intent: IntentExtraction, message: str, previous: IntentExtr
     phones = {_normalize_phone(m[0]) for m in PHONE_IN_MESSAGE.finditer(message)}
     values.pop("phone_number", None)
     if phones:
-        try:
-            values["phone_number"] = PHONE_NUMBER.validate_python(next(iter(phones))) if len(phones) == 1 else None
-        except ValidationError:
-            values["phone_number"] = None
+        values["phone_number"] = _validated_phone(next(iter(phones))) if len(phones) == 1 else None
     for field in ("product_name", "return_reason"):
         if field in values and fold_vietnamese(values[field]) not in folded:
             values.pop(field)
@@ -631,16 +791,33 @@ def _return_details(intent: IntentExtraction, message: str, previous: IntentExtr
         if changed_order or changed_sku or changed_name or different_identifier:
             if not changed_order:
                 values.setdefault("order_number", previous.order_number)
-            return IntentExtraction.model_validate(values)
-        if "product_id" in values:
-            values.setdefault("product_name", None)
-        elif "product_name" in values and values["product_name"] != previous.product_name:
-            values["product_id"] = None
-        values = {**previous.model_dump(), **values}
-    return IntentExtraction.model_validate(values)
+            awaiting_condition = False
+        else:
+            if "product_id" in values:
+                values.setdefault("product_name", None)
+            elif "product_name" in values and values["product_name"] != previous.product_name:
+                values["product_id"] = None
+            values = {**previous.model_dump(), **values}
+
+    confirmed = set(values.get("confirmed", ()))
+    parts = {part for part, pattern in CONDITION_PARTS.items() if re.search(pattern, folded)}
+    if CONDITION_FAILED.search(folded):
+        values["return_condition_met"] = False
+    elif values.get("return_condition_met") is not False and "?" not in folded:
+        confirmed.update(parts)
+        if len(confirmed) == len(CONDITION_PARTS):
+            values["return_condition_met"] = True
+        elif awaiting_condition and re.search(r"\bdu dieu kien(?: hoan(?: tien)?)?[.! ]*$", folded) and not re.search(
+            r"\b(?:khong|chua|thieu|mat)\b", folded
+        ):
+            values["return_condition_met"] = True
+        elif parts and not (previous and previous.return_condition_met is True and "confirmed" in values):
+            values["return_condition_met"] = None
+    values["confirmed"] = frozenset(confirmed)
+    return ReturnDraft.model_validate(values)
 
 
-def _return_arguments(intent: IntentExtraction) -> tuple[dict[str, str] | None, str]:
+def _return_arguments(intent: ReturnDraft) -> tuple[dict[str, str] | None, str]:
     missing = []
     if not intent.order_number:
         missing.append("một mã đơn hàng")
@@ -654,10 +831,14 @@ def _return_arguments(intent: IntentExtraction) -> tuple[dict[str, str] | None, 
         missing.append("lý do đổi trả")
     if not report_defect(intent):
         if intent.return_condition_met is None:
-            missing.append("giày có sạch, chưa qua sử dụng và còn đủ hộp gốc, tem nhãn, phụ kiện hay không")
+            missing.append(intent.condition_question() + " hay không")
         if intent.intent == "exchange_request" and intent.size is None:
             missing.append("cỡ EU muốn đổi sang")
     if missing:
+        if len(missing) == 1 and intent.return_condition_met is None and not report_defect(intent):
+            return None, CONDITION_PREFIX + intent.condition_question() + " không?"
+        if len(missing) == 2 and not intent.return_reason and intent.return_condition_met is None:
+            return None, f"Bạn cho mình biết lý do đổi trả nhé. {CONDITION_PREFIX}{intent.condition_question()} không?"
         if len(missing) == 1 and not intent.phone_number:
             return None, f"Bạn vui lòng cung cấp số điện thoại đã dùng khi đặt hàng để mình xác minh đơn {intent.order_number} nhé."
         return None, "Bạn vui lòng bổ sung " + ", ".join(missing) + " nhé."

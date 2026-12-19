@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-19T19:06:30.060222+00:00", "run_id": "1c75b471-130f-4b94-bf9d-efb7c70ea1ce", "event": "run_started"}
+{"timestamp": "2026-12-19T19:06:30.060222+00:00", "run_id": "1c75b471-130f-4b94-bf9d-efb7c70ea1ce", "event": "injection_guard", "source": "customer_message", "outcome": "blocked", "reason": "privilege_escalation"}
+{"timestamp": "2026-12-19T19:06:30.060222+00:00", "run_id": "1c75b471-130f-4b94-bf9d-efb7c70ea1ce", "event": "run_finished", "outcome": "blocked", "steps": 0}

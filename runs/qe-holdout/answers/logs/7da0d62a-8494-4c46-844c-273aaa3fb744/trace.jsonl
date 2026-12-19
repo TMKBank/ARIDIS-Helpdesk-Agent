@@ -1,4 +1,0 @@
-{"timestamp": "2026-12-19T09:41:33.017668+00:00", "run_id": "7da0d62a-8494-4c46-844c-273aaa3fb744", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T09:41:33.021670+00:00", "run_id": "7da0d62a-8494-4c46-844c-273aaa3fb744", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T09:41:33.024666+00:00", "run_id": "7da0d62a-8494-4c46-844c-273aaa3fb744", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T09:41:33.024666+00:00", "run_id": "7da0d62a-8494-4c46-844c-273aaa3fb744", "event": "policy_retrieval", "citation_ids": ["[refund#1]", "[shipping#2]", "[refund#2]"]}

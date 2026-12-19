@@ -4,18 +4,10 @@ New-Item -ItemType Directory -Path $phien | Out-Null
 $setup = @'
 import sys
 from pathlib import Path
-from datetime import timedelta
 from data.seed import seed_database
-from src.database import open_database
-from src.returns import today_in_vietnam
 db = Path(sys.argv[1]) / 'helpdesk.sqlite'
 if not seed_database(db):
     raise FileExistsError(db)
-today = today_in_vietnam()
-with open_database(db) as conn:
-    conn.execute("UPDATE customers SET phone='+84823101791' WHERE customer_id='CUST-001'")
-    conn.execute("UPDATE orders SET ordered_on=?, delivered_on=? WHERE order_number='ORD-0001'",
-                 ((today - timedelta(days=3)).isoformat(), (today - timedelta(days=1)).isoformat()))
 '@
 $setup | & $py -X utf8 - $phien
 if ($LASTEXITCODE) { throw 'Không tạo được đơn mẫu.' }
@@ -29,6 +21,27 @@ cli.DEFAULT_DATABASE = folder / 'helpdesk.sqlite'
 cli.CHECKPOINT_DATABASE = folder / 'approval.sqlite'
 cli.DEFAULT_RUNS_DIR = folder / 'runs'
 cli.build_graph = partial(cli.build_graph, database_path=cli.DEFAULT_DATABASE, runs_dir=cli.DEFAULT_RUNS_DIR)
+pending = folder / 'pending.ids'
+if sys.argv[1:] == ['--demo-approve']:
+    ids = pending.read_text(encoding='ascii').split() if pending.exists() else []
+    if len(ids) != 2:
+        sys.exit('Phiên demo này chưa có yêu cầu chờ duyệt.')
+    result = cli.main(['--staff', 'duyet', '--thread-id', ids[0], '--request-id', ids[1]])
+    if result == 0:
+        pending.write_text('', encoding='ascii')
+    sys.exit(result)
+
+if '--staff' not in sys.argv:
+    pending.write_text('', encoding='ascii')
+    submit = cli.submit_proposal
+
+    def save_proposal(proposal, checkpoint, log):
+        pending.write_text('', encoding='ascii')
+        response = submit(proposal, checkpoint, log)
+        pending.write_text(f'{proposal.thread_id} {proposal.request_id}', encoding='ascii')
+        return response
+
+    cli.submit_proposal = save_proposal
 sys.exit(cli.main())
 '@
 function Show-AridisData {
@@ -43,4 +56,4 @@ function Start-Aridis { & $py -X utf8 -c $cli $phien @args }
 function Show-Aridis {
     & $py -X utf8 -c "import sqlite3,sys; print(sqlite3.connect(sys.argv[1]).execute('SELECT COUNT(*), COALESCE(SUM(amount_vnd),0) FROM transactions').fetchone())" "$phien/helpdesk.sqlite"
 }
-function Approve-Aridis { Start-Aridis --staff duyet --thread-id $maPhien --request-id $maYeuCau }
+function Approve-Aridis { Start-Aridis --demo-approve }

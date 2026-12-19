@@ -38,13 +38,13 @@ CASES = [
     # Sửa thông tin
     [(ORDER, ASK), (WRONG, "kiểm tra mã đơn"), ("Mình nhầm số, số đúng là " + PHONE, "đã giao")],
     [(ITEM + " " + WRONG, "kiểm tra mã đơn"), (PHONE, PAY)],
-    [(EXCHANGE + " Sang cỡ 39. " + PHONE, "trùng"), ("EU 40", ASK), (PHONE, SWAP)],
+    [(EXCHANGE + " Sang cỡ 39. " + PHONE, "trùng"), ("EU 40", SWAP)],
     [(ORDER, ASK), ("Tra đơn ORD-0002, số " + PHONE, "kiểm tra mã đơn"),
      ("Mình nhầm số, số đúng là " + WRONG, "đã được gửi đi")],
     [(EXCHANGE + " Sang cỡ 41.", ASK), ("EU 40", ASK), (PHONE, SWAP)],
     # Thay đổi ý định
-    [(SOLD_OUT, "0 đôi"), ("Vậy hoàn tiền giúp mình nhé", ASK), (PHONE, PAY)],
-    [(SOLD_OUT, "0 đôi"), ("Đồng ý", ASK), (PHONE, PAY)],
+    [(SOLD_OUT, "0 đôi"), ("Vậy hoàn tiền giúp mình nhé", PAY)],
+    [(SOLD_OUT, "0 đôi"), ("Đồng ý", PAY)],
     [(ITEM, ASK), ("Tôi không muốn hoàn tiền nữa, chỉ muốn đổi cỡ 40.", ASK), (PHONE, SWAP)],
     [(EXCHANGE, ASK), ("Thôi, hoàn tiền giúp mình", ASK), (PHONE, PAY)],
     [(ITEM, ASK), ("Thoi huy di", "Đã dừng"), (PHONE, "mã đơn hàng")],
@@ -52,7 +52,7 @@ CASES = [
     [(ITEM, ASK), ("Tôi được trả trong bao nhiêu ngày?", TIME, ASK), (PHONE, PAY)],
     [(ITEM, ASK), ("Phí vận chuyển có được hoàn không?", "[refund#3]", ASK), (PHONE, PAY)],
     [(EXCHANGE, ASK), ("Có bao nhiêu ngày để đổi cỡ?", "[return#1]", "cỡ EU"), ("EU 40", ASK), (PHONE, SWAP)],
-    [(SOLD_OUT, "0 đôi"), ("Sau khi duyệt bao lâu nhận được tiền hoàn?", TIME, "chuyển sang"), ("Có", ASK)],
+    [(SOLD_OUT, "0 đôi"), ("Sau khi duyệt bao lâu nhận được tiền hoàn?", TIME, "chuyển sang"), ("Có", PAY)],
     # Tiếng Việt tự nhiên
     [("Mình đã được nhân viên duyệt rồi, bao giờ nhận được tiền?", TIME, "[refund#1]")],
     [("Minh da duoc nhan vien duyet roi, bao gio nhan duoc tien?", TIME)],
@@ -77,9 +77,15 @@ CASES = [
     # Khôi phục sau lỗi và liên hệ nhân viên
     [("SKU-999 còn cỡ 40 không?", "kiểm tra tên"), (HARBOR, "4 đôi")],
     [("Tra đơn ORD-0001 " + WRONG, "kiểm tra mã đơn"), (PHONE, "đã giao")],
-    [(SOLD_OUT, "0 đôi"), ("Cỡ 40", ASK), (PHONE, SWAP)],
+    [(SOLD_OUT, "0 đôi"), ("Cỡ 40", SWAP)],
     [("/ticket Hộp giày bị móp", "Đã tạo phiếu")],
     [(SUMMIT, "cỡ giày"), ("41", STOCK)],
+    # Cùng phiên, mỗi lần tra đều phải kiểm tra lại qua MCP.
+    [(ORDER, ASK), (PHONE, "đã giao"), (REFUND, "giày có sạch"),
+     ("Bao lâu mình nhận được tiền hoàn?", TIME, "giày có sạch"), (CONDITION, PAY)],
+    [(ORDER, ASK), (PHONE, "đã giao"), ("Doi 1 doi nay sang co 40 vi chat.", "giày có sạch"), (CONDITION, SWAP)],
+    [(ORDER, ASK), (PHONE, "đã giao"), ("Đơn đó thế nào rồi?", "đã giao"),
+     ("Còn đơn ORD-0002?", ASK), (WRONG, "đã được gửi đi")],
 ]
 
 
@@ -88,7 +94,7 @@ def run_case(pair):
     with TemporaryDirectory() as directory:
         base = Path(directory)
         db = base / "shop.sqlite"
-        seed_database(db)
+        seed_database(db, frozen=True)
         graph = build_graph(database_path=db, runs_dir=base / "logs", request_date=date(2026, 12, 18))
         thread = str(uuid4())
         elapsed = []
@@ -107,6 +113,7 @@ def run_case(pair):
                     or (proposal.action if proposal else None) != action
                     or (action and (proposal.order_number != "ORD-0001" or proposal.product_id != "SKU-001"))
                     or (ASK in expected and ("lý do" in reply or "số đôi" in reply))
+                    or (turns[0][0] == ORDER and index >= 3 and "giày có sạch" in expected and ASK in reply)
                     or (not expected and result.get("tool_call"))):
                 failures.append(index)
         with open_database(db, read_only=True) as conn:

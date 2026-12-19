@@ -1,0 +1,21 @@
+{
+  "sha256": {
+    "eval/cases.json": "f51896563eb32776b2119747dba08384145e8b7cc6efc94bc2d28b04dabd0b5f",
+    "eval/golden_set_vi.json": "d7f7cc034501912cb99b864fdae7cbfcb03121ed499a5476c2a906747a31f806",
+    "eval/metrics.py": "a8cd914f89ae217ce167c107e5b4caea965dad4e000b2a962e71b25a803ad97d",
+    "data/seed.py": "a2d9c2be2548dbd0f1d2909b08056ca78469340c97e537fc69a9ca45ddbe793a",
+    "src/text.py": "0afc1db715e114adb9ae63efa3aacd13375e378eb6c4b11670c976820cc4b840",
+    "src/rag/citations.py": "b2e8c4716ec1b563c463f8b361e9c92e1bca6106b3536b5b231c858a4f0322be",
+    "src/intent.py": "1627dab307c8c35bd456034e0303fc08261e50e5df2671cd50bf26af21523353",
+    "src/llm.py": "5caf943d9e1ad303b4819d8bed90ec18730d2ddf65526a4fdabd4b2c0866358e",
+    "src/graph.py": "d8b4a0d42310ca9b7fdb92abcc9bcae57a639c2113699337e70a0f63cfb92bc8",
+    "src/guardrails/injection.py": "16768e4ce108609d00b3229185693ea1b42fde8dbbee056c64171bb1de934ff3",
+    "src/approval.py": "f8d86abd1099cb9e389e7ad9eff5219e0a22f792139588e1e0c847305e61a018",
+    "src/transactions.py": "f57490eddf7ef1b95198a03d3b8ec355a33a6a36dd88a7d46b9b76abb97fed03",
+    "data/policies/faq.md": "471edbec0d2d2df8b60c11c82a87bb62969fddc93967dacd63d4486f05e44d59",
+    "data/policies/refund.md": "8e6c55ccf6afc8d6b56aa9cbb36ef7611d7c5e1eb36fe09020345dbfa5a2aa09",
+    "data/policies/return.md": "e225f2be4260a16307fa86ba8d3e152ec4b61514a8a7b08dfe2189bfebd0f035",
+    "data/policies/shipping.md": "303db7fd2b0c70f0973571929c2ae85dd73b8140c1fc64ce4ca4a2806bd1eb4e",
+    "data/policies/warranty.md": "8bfe35853b909f3b1954a7a5ec1b389dd7c7f1f13612702803c0498022029ee8"
+  }
+}

@@ -101,3 +101,20 @@ def test_seed_command_reports_database_error(tmp_path, monkeypatch, capsys):
 
     assert seed.main() == 1
     assert "Could not seed helpdesk.sqlite" in capsys.readouterr().err
+
+
+def test_demo_order_is_recent_and_stable(tmp_path, monkeypatch):
+    from datetime import date
+    from src import returns
+
+    db = tmp_path / "shop.sqlite"
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2027, 1, 1))
+    assert seed_database(db)
+    monkeypatch.setattr(returns, "today_in_vietnam", lambda: date(2027, 2, 1))
+    assert not seed_database(db)
+    with open_database(db) as conn:
+        assert conn.execute(
+            """SELECT phone, ordered_on, delivered_on, product_id, size, quantity, unit_price_vnd
+               FROM orders JOIN customers USING(customer_id) JOIN order_items USING(order_number)
+               WHERE order_number='ORD-0001'"""
+        ).fetchone() == ("+84823101791", "2026-12-29", "2026-12-31", "SKU-001", 39, 1, 490000)

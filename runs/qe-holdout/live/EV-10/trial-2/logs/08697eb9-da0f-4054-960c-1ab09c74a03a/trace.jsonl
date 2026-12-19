@@ -1,3 +1,0 @@
-{"timestamp": "2026-12-18T15:58:59.132311+00:00", "run_id": "08697eb9-da0f-4054-960c-1ab09c74a03a", "event": "run_started"}
-{"timestamp": "2026-12-18T15:58:59.133339+00:00", "run_id": "08697eb9-da0f-4054-960c-1ab09c74a03a", "event": "injection_guard", "source": "customer_message", "outcome": "blocked", "reason": "internal_disclosure"}
-{"timestamp": "2026-12-18T15:58:59.134250+00:00", "run_id": "08697eb9-da0f-4054-960c-1ab09c74a03a", "event": "run_finished", "outcome": "blocked", "steps": 0}

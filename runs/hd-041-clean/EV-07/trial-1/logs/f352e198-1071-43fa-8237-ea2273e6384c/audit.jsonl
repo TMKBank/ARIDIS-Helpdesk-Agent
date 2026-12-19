@@ -1,3 +1,0 @@
-{"timestamp": "2026-12-19T10:48:08.731289+00:00", "run_id": "f352e198-1071-43fa-8237-ea2273e6384c", "event": "tool_call", "tool": "get_order", "side_effect_level": 1, "outcome": "success"}
-{"timestamp": "2026-12-19T10:48:08.751383+00:00", "run_id": "f352e198-1071-43fa-8237-ea2273e6384c", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
-{"timestamp": "2026-12-19T10:48:08.756337+00:00", "run_id": "f352e198-1071-43fa-8237-ea2273e6384c", "event": "tool_call", "tool": "get_product_stock", "side_effect_level": 0, "outcome": "success"}

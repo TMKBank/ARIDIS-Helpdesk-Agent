@@ -8,7 +8,7 @@ from src.run_log import RunLog
 
 def test_get_order_returns_only_verified_order_and_audits_every_attempt(tmp_path):
     database = tmp_path / "helpdesk.sqlite"
-    seed_database(database)
+    seed_database(database, frozen=True)
     run_log = RunLog(str(uuid4()), tmp_path / "runs")
     phone = "+12025550100"
 
@@ -82,7 +82,7 @@ def test_mcp_server_exposes_only_verified_lookup(tmp_path):
     from mcp.client.stdio import stdio_client
 
     database = tmp_path / "orders.sqlite"
-    seed_database(database)
+    seed_database(database, frozen=True)
 
     async def check():
         params = StdioServerParameters(command=sys.executable, args=[

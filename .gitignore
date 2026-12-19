@@ -33,8 +33,22 @@ htmlcov/
 *.zip
 *.mkv
 *.mp4
+!/ARIDIS-Helpdesk-Agent-Demo.mp4
 /runs/local/
 
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local development notes, rehearsal helpers and intermediate evaluations
+/.agents/
+/AGENTS.md
+/docs/
+/demo.py
+.gitkeep
+/runs/hd-031-smoke/
+/runs/hd-041-*/
+/runs/pre-hd048-*
+/runs/qe-holdout/
+/runs/hd-048*.jsonl
+/runs/query-expansion.json

@@ -1,9 +1,0 @@
-{"timestamp": "2026-12-19T10:30:59.622844+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "run_started"}
-{"timestamp": "2026-12-19T10:30:59.623845+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
-{"timestamp": "2026-12-19T10:30:59.731463+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
-{"timestamp": "2026-12-19T10:30:59.759984+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T10:30:59.761984+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T10:30:59.765982+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
-{"timestamp": "2026-12-19T10:30:59.765982+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "policy_retrieval", "citation_ids": ["[refund#3]", "[return#1]", "[return#2]"]}
-{"timestamp": "2026-12-19T10:30:59.768494+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "run_finished", "outcome": "success", "steps": 3}
-{"timestamp": "2026-12-19T10:30:59.790492+00:00", "run_id": "9f404174-5b05-4b93-9294-1a9dde684352", "event": "approval", "outcome": "pending"}

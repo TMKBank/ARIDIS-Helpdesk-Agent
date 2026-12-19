@@ -8,6 +8,7 @@ from pathlib import Path
 
 from src.database import DEFAULT_DATABASE, SCHEMA, open_database
 
+DEMO_PHONE = "+84823101791"
 FIXTURE_DATE = date(2026, 12, 18)
 SIZES = (39, 40, 41)
 STATUSES = ("delivered", "shipped", "processing", "cancelled")
@@ -25,13 +26,22 @@ PRODUCTS = (
 )
 
 
-def insert_fixtures(connection: sqlite3.Connection) -> None:
+def insert_fixtures(connection: sqlite3.Connection, *, frozen: bool) -> None:
+    if frozen:
+        # Giữ nguyên ngày và số trong các ca đánh giá đã công bố.
+        today = FIXTURE_DATE
+    else:
+        from src.returns import today_in_vietnam
+
+        today = today_in_vietnam()
     customer_ids = [f"CUST-{number:03d}" for number in range(1, 6)]
-    # Use the reserved 555-0100 to 555-0199 range for fictional phone numbers.
+    phones = [f"+1202555{100 + i:04d}" for i in range(len(customer_ids))]
+    if not frozen:
+        phones[0] = DEMO_PHONE
     connection.executemany(
         "INSERT INTO customers (customer_id, name, phone) VALUES (?, ?, ?)",
         [
-            (customer_id, f"Demo Customer {index + 1}", f"+1202555{100 + index:04d}")
+            (customer_id, f"Demo Customer {index + 1}", phones[index])
             for index, customer_id in enumerate(customer_ids)
         ],
     )
@@ -51,7 +61,7 @@ def insert_fixtures(connection: sqlite3.Connection) -> None:
         order_number = f"ORD-{index + 1:04d}"
         customer_id = customer_ids[index % len(customer_ids)]
         status = STATUSES[index % len(STATUSES)]
-        ordered_on = FIXTURE_DATE - timedelta(days=3 * (index + 1))
+        ordered_on = today - timedelta(days=3 * (index + 1))
         delivered_on = (ordered_on + timedelta(days=2)).isoformat() if status == "delivered" else None
         connection.execute(
             """
@@ -76,7 +86,7 @@ def insert_fixtures(connection: sqlite3.Connection) -> None:
         )
 
 
-def seed_database(path: Path = DEFAULT_DATABASE, *, reset: bool = False) -> bool:
+def seed_database(path: Path = DEFAULT_DATABASE, *, reset: bool = False, frozen: bool = False) -> bool:
     """Seed an empty database or replace its demo rows when reset is explicit."""
     with open_database(path) as connection:
         connection.executescript("BEGIN IMMEDIATE;\n" + SCHEMA)
@@ -90,7 +100,7 @@ def seed_database(path: Path = DEFAULT_DATABASE, *, reset: bool = False) -> bool
         ).fetchone()[0]:
             return False
 
-        insert_fixtures(connection)
+        insert_fixtures(connection, frozen=frozen)
         return True
 
 

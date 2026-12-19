@@ -91,7 +91,7 @@ def _run_trial(case, trial_dir, env_file, evidence, secrets):
         staff_env = workspace / ".env.staff"
         staff_code = token_hex(24)
         staff_env.write_text(f"HELPDESK_STAFF_TOKEN={staff_code}\n", encoding="utf-8")
-        seed_database(database)
+        seed_database(database, frozen=True)
         graph = build_graph(env_file, runs_dir=evidence_dir, database_path=database, request_date=request_date)
         customers, sessions, proposals, responses = {}, {}, {}, {}
         transaction_ids = set()

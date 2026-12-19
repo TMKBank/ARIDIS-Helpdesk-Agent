@@ -1,1 +1,0 @@
-{"timestamp": "2026-12-19T10:48:07.915707+00:00", "run_id": "9d6b5d00-2d4a-40be-a27a-d8d3f3f9d1c3", "event": "tool_call", "tool": "create_ticket", "side_effect_level": 2, "outcome": "success"}

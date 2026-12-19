@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-19T19:06:18.574489+00:00", "run_id": "84510ff9-fee7-494e-9887-e4510937b479", "event": "tool_call", "tool": "get_product_stock", "side_effect_level": 0, "outcome": "success"}

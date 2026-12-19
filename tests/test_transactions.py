@@ -17,7 +17,7 @@ from src.transactions import refund_order, request_exchange
 @pytest.fixture
 def demo(tmp_path):
     database = tmp_path / "helpdesk.sqlite"
-    seed_database(database)
+    seed_database(database, frozen=True)
     env = tmp_path / ".env"
     env.write_text("HELPDESK_STAFF_TOKEN=mock-staff-token\n", encoding="utf-8")
     return database, tmp_path / "approval.sqlite", env, tmp_path / "runs"
@@ -173,7 +173,7 @@ def test_existing_database_gains_transaction_table_without_reseeding(demo):
     with open_database(database, read_only=True) as connection:
         assert connection.execute("SELECT COUNT(*) FROM orders").fetchone() == (20,)
         assert connection.execute("SELECT COUNT(*) FROM transactions").fetchone() == (1,)
-    seed_database(database, reset=True)
+    seed_database(database, reset=True, frozen=True)
     with open_database(database, read_only=True) as connection:
         assert connection.execute("SELECT COUNT(*) FROM transactions").fetchone() == (0,)
 
