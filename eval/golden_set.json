@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "How many days after delivery do I have to ask for a different size?",
+    "reference": "[return#1]"
+  },
+  {
+    "id": "RAG-02",
+    "question": "I wore my shoes outdoors once. Can I still return them?",
+    "reference": "[return#2]"
+  },
+  {
+    "id": "RAG-03",
+    "question": "How many business days after approval until my money is refunded?",
+    "reference": "[refund#1]"
+  },
+  {
+    "id": "RAG-04",
+    "question": "Will my refund go back to the card I paid with?",
+    "reference": "[refund#2]"
+  },
+  {
+    "id": "RAG-05",
+    "question": "What does standard shipping within Vietnam cost?",
+    "reference": "[shipping#1]"
+  },
+  {
+    "id": "RAG-06",
+    "question": "How long does standard delivery take after my order is dispatched?",
+    "reference": "[shipping#2]"
+  },
+  {
+    "id": "RAG-07",
+    "question": "Does the warranty cover a sole that separates during normal use?",
+    "reference": "[warranty#1]"
+  },
+  {
+    "id": "RAG-08",
+    "question": "My feet measure differently. How do I choose the right shoe size?",
+    "reference": "[faq#1]"
+  }
+]

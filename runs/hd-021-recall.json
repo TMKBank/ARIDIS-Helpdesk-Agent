@@ -1,0 +1,96 @@
+{
+  "k": 3,
+  "hits": 7,
+  "total": 8,
+  "recall_at_3": 0.875,
+  "results": [
+    {
+      "id": "RAG-01",
+      "question": "How many days after delivery do I have to ask for a different size?",
+      "reference": "[return#1]",
+      "retrieved": [
+        "[return#1]",
+        "[shipping#2]",
+        "[refund#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-02",
+      "question": "I wore my shoes outdoors once. Can I still return them?",
+      "reference": "[return#2]",
+      "retrieved": [
+        "[return#2]",
+        "[shipping#1]",
+        "[return#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-03",
+      "question": "How many business days after approval until my money is refunded?",
+      "reference": "[refund#1]",
+      "retrieved": [
+        "[refund#1]",
+        "[shipping#2]",
+        "[return#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-04",
+      "question": "Will my refund go back to the card I paid with?",
+      "reference": "[refund#2]",
+      "retrieved": [
+        "[refund#3]",
+        "[refund#1]",
+        "[return#3]"
+      ],
+      "hit": false
+    },
+    {
+      "id": "RAG-05",
+      "question": "What does standard shipping within Vietnam cost?",
+      "reference": "[shipping#1]",
+      "retrieved": [
+        "[shipping#1]",
+        "[refund#3]",
+        "[warranty#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-06",
+      "question": "How long does standard delivery take after my order is dispatched?",
+      "reference": "[shipping#2]",
+      "retrieved": [
+        "[shipping#2]",
+        "[shipping#1]",
+        "[return#1]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-07",
+      "question": "Does the warranty cover a sole that separates during normal use?",
+      "reference": "[warranty#1]",
+      "retrieved": [
+        "[warranty#1]",
+        "[faq#1]",
+        "[warranty#2]"
+      ],
+      "hit": true
+    },
+    {
+      "id": "RAG-08",
+      "question": "My feet measure differently. How do I choose the right shoe size?",
+      "reference": "[faq#1]",
+      "retrieved": [
+        "[faq#1]",
+        "[return#1]",
+        "[faq#2]"
+      ],
+      "hit": true
+    }
+  ]
+}
