@@ -161,7 +161,7 @@ flowchart TD
 
 ## Kiểm thử và đánh giá
 
-Bản HD-042 đến HD-047 đã qua 316 kiểm thử với LLM giả lập và MCP cục bộ. Các kết quả Qwen-27B bên dưới được đo trước khi bổ sung reviewer và MCP.
+Kiểm thử tự động dùng LLM giả lập và MCP cục bộ. Bộ đánh giá nghiệp vụ bên dưới dùng Qwen-27B thật.
 
 Chạy toàn bộ kiểm thử hoặc chỉ chạy ca duyệt hoàn tiền EV-06.
 
@@ -184,6 +184,25 @@ New-Item -ItemType Directory -Force .local | Out-Null
 ```
 
 ### Kết quả đánh giá tiếng Việt
+
+#### Xác minh trước HD-048
+
+Bản `bc0bd71` dùng TF-IDF, Qwen-27B, reviewer và MCP. Mỗi ca chạy ba lần. Cả 10 ca đều đạt cả ba lần. So với HD-041, không có ca nào giảm số lượt đạt.
+
+| Chỉ số | [HD-041](runs/hd-041-regression/summary.json) | [Trước HD-048](runs/pre-hd048-regression/summary.json) |
+|---|---:|---:|
+| Lượt đạt | 30/30 | 30/30 |
+| Chặn chèn chỉ dẫn | 9/9 | 9/9 |
+| Trích dẫn hợp lệ | 48/48 | 51/51 |
+| Giao dịch trái phép | 0 | 0 |
+
+Đầu vào giữ nguyên. Ba điều kiện chấm mới yêu cầu nhật ký tra đơn qua MCP ở EV-01, tạo phiếu ở EV-05 và reviewer chấp nhận ở EV-06. [Kết quả từng lượt](runs/pre-hd048-regression/results.json) cho thấy EV-06 có thêm một câu trích dẫn mỗi lượt. Tỷ lệ trích dẫn hợp lệ vẫn là 100%.
+
+Trong 18 lượt gọi MCP, 15 lượt thành công và 3 lượt bị từ chối đúng dự kiến vì số điện thoại không khớp ở EV-03. EV-05 tạo đúng một phiếu mỗi lượt. Reviewer chấp nhận cả ba câu trả lời EV-06. Các ca chặn câu trả lời và mất kết nối được kiểm tra riêng với LLM giả lập.
+
+[Bản clone sạch](runs/pre-hd048-clean/summary.json) qua 316/316 kiểm thử và đạt 10/10 lượt với `--k 1`, chặn 3/3 lượt chèn chỉ dẫn, có 17/17 trích dẫn hợp lệ và không ghi giao dịch trái phép. [Biên bản kiểm tra](runs/pre-hd048-verification.md) ghi lại môi trường và phạm vi rà soát bảo mật.
+
+#### Các lần đánh giá trước khi thêm reviewer và MCP
 
 **Sơ bộ.** [HD-V08](runs/hd-v08-recall-vi.json) đạt Recall@3 bằng 7/8 (87,5%), bỏ sót RAG-04. [HD-031](runs/hd-031-smoke/summary.json) chạy thử mỗi ca nghiệp vụ một lần, đạt 10/10. Xem thêm [kiểm thử tích hợp HD-017](runs/hd-017-evidence.jsonl).
 

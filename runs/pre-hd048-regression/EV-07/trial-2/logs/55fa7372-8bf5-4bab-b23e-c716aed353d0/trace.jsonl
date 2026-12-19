@@ -1,0 +1,11 @@
+{"timestamp": "2026-12-19T11:51:56.485684+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "run_started"}
+{"timestamp": "2026-12-19T11:51:56.485684+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:51:56.570021+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-19T11:51:57.899863+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "mcp", "tool": "get_order", "outcome": "success"}
+{"timestamp": "2026-12-19T11:51:57.905863+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:51:57.907014+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:51:57.907861+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T11:51:57.907861+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "policy_retrieval", "citation_ids": ["[return#2]", "[return#1]", "[shipping#2]"]}
+{"timestamp": "2026-12-19T11:51:57.908915+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "run_finished", "outcome": "success", "steps": 4}
+{"timestamp": "2026-12-19T11:51:57.917864+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "approval", "outcome": "pending"}
+{"timestamp": "2026-12-19T11:51:57.941776+00:00", "run_id": "55fa7372-8bf5-4bab-b23e-c716aed353d0", "event": "approval", "outcome": "rejected"}

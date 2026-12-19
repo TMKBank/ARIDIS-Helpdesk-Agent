@@ -52,7 +52,7 @@
 | Language scope | Vietnamese only for all customer and staff workflows, including optional features. |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042–044 passed local mocked tests. HD-045–047 passed local MCP integration tests. Final checks are next. Run M6 before the M7 recording and submission. |
+| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042–047 and the pre-demo checks passed on bc0bd71. HD-048 is next. |
 
 ### Implementation principles
 
@@ -478,13 +478,13 @@ The README covers the fictional business, features, architecture, stack, setup, 
 
 #### Final checks before HD-048
 
-HD-042–044 passed 309 local tests with mocked LLM calls. [Focused traces](../runs/hd-044.jsonl) cover acceptance, rejection, handoff offers and explicit ticket creation. EV-06 now requires reviewer acceptance. Live regression is pending.
+HD-042–044 passed 309 local tests with mocked LLM calls. [Focused traces](../runs/hd-044.jsonl) cover acceptance, rejection, handoff offers and explicit ticket creation. EV-06 now requires reviewer acceptance.
 
-HD-045–047 passed 312 tests in 113.60s with mocked LLM calls and local MCP over stdio. EV-01 requires a successful MCP lookup. [CLI traces](../runs/hd-047.jsonl) cover lookup and connection loss. Live evaluation and release checks are pending.
+HD-045–047 passed 312 tests in 113.60s with mocked LLM calls and local MCP over stdio. EV-01 requires a successful MCP lookup. [CLI traces](../runs/hd-047.jsonl) cover lookup and connection loss.
 
 The pre-demo review passed 316 tests with mocked LLM calls and local MCP. A follow-up run passed 15 focused tests after strengthening the same-customer handoff assertion. EV-05 now requires a ticket creation trace. [Staff events](../runs/hd-044-staff.jsonl) link views and closure to the original request. Both README diagrams passed Mermaid syntax validation.
 
-Run pytest and the ten Vietnamese cases with `--k 3` on the selected build. Check regressions against HD-041 and save new results separately. Verify traces for each retained feature, update README metrics from the new evidence, and repeat the HD-040 privacy and HD-041 clean-clone checks. If time runs short, use the last verified build on `codex/hd-041` (commit `50fc55e`).
+Pre-HD-048 verification passed on `codex/pre-hd048` at `bc0bd71`. [Live Qwen-27B](../runs/pre-hd048-regression/summary.json) matched HD-041 at 30/30 with 9/9 injection cases blocked, 51/51 valid citations and zero unauthorized writes. [Clean clone](../runs/pre-hd048-clean/summary.json) passed 316 tests and 10/10 live trials. The [verification record](../runs/pre-hd048-verification.md) describes the privacy scan, line endings and comparison limits. Keep this build for HD-048.
 
 Apply the Vietnamese-only requirement to reviewer feedback, handoff messages and customer-facing MCP results.
 

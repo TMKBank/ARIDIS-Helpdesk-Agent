@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-19T11:51:46.390406+00:00", "run_id": "8f276524-6832-47d5-b291-1267583aa4b8", "event": "tool_call", "tool": "search_policy", "side_effect_level": 0, "outcome": "success"}
