@@ -1,0 +1,13 @@
+{
+  "run_id": "0b2d406f-54bc-4db6-ab28-727672dfa706",
+  "model": "Qwen-27B",
+  "id": "B01",
+  "reference": "[refund#2]",
+  "query": "Mình nhận tiền hoàn qua tài khoản khác với lúc mua được chứ? phương thức thanh toán",
+  "retrieved": [
+    "[refund#2]",
+    "[refund#1]",
+    "[return#3]"
+  ],
+  "answer": null
+}

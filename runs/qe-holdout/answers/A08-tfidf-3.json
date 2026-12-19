@@ -1,0 +1,13 @@
+{
+  "run_id": "4870c8de-5eaa-48fb-bd62-c6ad738e3907",
+  "model": "Qwen-27B",
+  "id": "A08",
+  "reference": "[refund#2]",
+  "query": "Minh da tra bang vi dien tu, shop hoan tien vao dau vay?",
+  "retrieved": [
+    "[refund#1]",
+    "[refund#3]",
+    "[return#1]"
+  ],
+  "answer": null
+}

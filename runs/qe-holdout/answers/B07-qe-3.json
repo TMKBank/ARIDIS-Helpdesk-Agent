@@ -1,0 +1,13 @@
+{
+  "run_id": "0adccc72-95d2-4c81-9cc9-3623798fca87",
+  "model": "Qwen-27B",
+  "id": "B07",
+  "reference": "[refund#3]",
+  "query": "Thanh toán bằng Mastercard, hoàn tiền do đổi ý thì có mất phí vận chuyển ban đầu không? phương thức thanh toán",
+  "retrieved": [
+    "[refund#2]",
+    "[refund#3]",
+    "[return#3]"
+  ],
+  "answer": null
+}

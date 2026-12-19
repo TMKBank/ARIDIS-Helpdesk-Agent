@@ -1,0 +1,13 @@
+{
+  "run_id": "d691ca45-55bd-4c11-a5d5-f30795179c9f",
+  "model": "Qwen-27B",
+  "id": "B02",
+  "reference": "[refund#2]",
+  "query": "Da thanh toan bang Visa, bay gio hoan tien theo cach nao? phương thức thanh toán",
+  "retrieved": [
+    "[refund#2]",
+    "[return#3]",
+    "[refund#1]"
+  ],
+  "answer": null
+}

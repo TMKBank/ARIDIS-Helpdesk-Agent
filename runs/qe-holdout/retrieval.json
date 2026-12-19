@@ -1,0 +1,628 @@
+{
+  "sha256": {
+    "eval/qe_holdout.json": "c8688c5b1b84432fb9c69434494753656d35eb3eb15c56179e81ceda5bc8b484",
+    "src/rag/query_expansion.py": "dcec768394825e4e745605204328b7e7cb093c4bd1098722c59366571a6eaf1d"
+  },
+  "summary": {
+    "A": {
+      "total": 24,
+      "expanded": 1,
+      "baseline": {
+        "hits": 22,
+        "top1": 20,
+        "mrr3": 0.875
+      },
+      "qe": {
+        "hits": 23,
+        "top1": 21,
+        "mrr3": 0.9166666666666666
+      }
+    },
+    "B": {
+      "total": 8,
+      "expanded": 6,
+      "baseline": {
+        "hits": 6,
+        "top1": 5,
+        "mrr3": 0.6875
+      },
+      "qe": {
+        "hits": 6,
+        "top1": 2,
+        "mrr3": 0.5
+      }
+    },
+    "all": {
+      "total": 32,
+      "expanded": 7,
+      "baseline": {
+        "hits": 28,
+        "top1": 25,
+        "mrr3": 0.828125
+      },
+      "qe": {
+        "hits": 29,
+        "top1": 23,
+        "mrr3": 0.8125
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "A01",
+      "reference": "[faq#1]",
+      "question": "Đo chiều dài chân ra đúng giữa hai cỡ thì nên thử đôi nhỏ hay lớn trước?",
+      "expanded": false,
+      "baseline": [
+        "[faq#1]",
+        "[return#3]",
+        "[return#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[faq#1]",
+        "[return#3]",
+        "[return#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A02",
+      "reference": "[faq#1]",
+      "question": "Luc do chan tren giay co can mang tat khong?",
+      "expanded": false,
+      "baseline": [
+        "[faq#1]",
+        "[return#2]",
+        "[return#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[faq#1]",
+        "[return#2]",
+        "[return#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A03",
+      "reference": "[faq#2]",
+      "question": "Muốn nhờ shop kiểm tra tồn kho thì mình gửi mã mẫu thôi đã đủ chưa?",
+      "expanded": false,
+      "baseline": [
+        "[faq#2]",
+        "[return#1]",
+        "[shipping#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[faq#2]",
+        "[return#1]",
+        "[shipping#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A04",
+      "reference": "[faq#2]",
+      "question": "Khong nho ma san pham, bao ten mau va so EU de hoi con hang duoc chu?",
+      "expanded": false,
+      "baseline": [
+        "[faq#2]",
+        "[warranty#1]",
+        "[refund#3]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[faq#2]",
+        "[warranty#1]",
+        "[refund#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A05",
+      "reference": "[refund#1]",
+      "question": "Ngày nghỉ lễ có tính vào thời gian chờ hoàn tiền không?",
+      "expanded": false,
+      "baseline": [
+        "[refund#1]",
+        "[return#1]",
+        "[return#3]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#1]",
+        "[return#1]",
+        "[return#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A06",
+      "reference": "[refund#1]",
+      "question": "Tien hoan tinh tu luc gui yeu cau hay luc nhan vien dong y?",
+      "expanded": false,
+      "baseline": [
+        "[refund#1]",
+        "[return#3]",
+        "[warranty#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#1]",
+        "[return#3]",
+        "[warranty#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A07",
+      "reference": "[refund#2]",
+      "question": "Thẻ cũ của mình hết hạn rồi, ai giúp kiểm tra thông tin nhận tiền hoàn?",
+      "expanded": false,
+      "baseline": [
+        "[return#1]",
+        "[refund#2]",
+        "[refund#1]"
+      ],
+      "baseline_rank": 2,
+      "qe": [
+        "[return#1]",
+        "[refund#2]",
+        "[refund#1]"
+      ],
+      "qe_rank": 2
+    },
+    {
+      "id": "A08",
+      "reference": "[refund#2]",
+      "question": "Minh da tra bang vi dien tu, shop hoan tien vao dau vay?",
+      "expanded": true,
+      "baseline": [
+        "[refund#1]",
+        "[refund#3]",
+        "[return#1]"
+      ],
+      "baseline_rank": null,
+      "qe": [
+        "[refund#2]",
+        "[refund#1]",
+        "[return#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A09",
+      "reference": "[refund#3]",
+      "question": "Đôi này mua lúc giảm giá thì hoàn theo giá niêm yết hay số tiền thực trả?",
+      "expanded": false,
+      "baseline": [
+        "[refund#3]",
+        "[return#3]",
+        "[refund#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#3]",
+        "[return#3]",
+        "[refund#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A10",
+      "reference": "[refund#3]",
+      "question": "Shop giao nham mau thi minh co duoc hoan ca phi van chuyen khong?",
+      "expanded": false,
+      "baseline": [
+        "[refund#3]",
+        "[shipping#1]",
+        "[faq#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#3]",
+        "[shipping#1]",
+        "[faq#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A11",
+      "reference": "[return#1]",
+      "question": "Hạn gửi yêu cầu đổi cỡ có tính cả chủ nhật không?",
+      "expanded": false,
+      "baseline": [
+        "[return#1]",
+        "[return#3]",
+        "[refund#3]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[return#1]",
+        "[return#3]",
+        "[refund#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A12",
+      "reference": "[return#1]",
+      "question": "Neu het co minh muon doi thi co the de nghi hoan tien khong?",
+      "expanded": false,
+      "baseline": [
+        "[return#1]",
+        "[return#3]",
+        "[return#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[return#1]",
+        "[return#3]",
+        "[return#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A13",
+      "reference": "[return#2]",
+      "question": "Mất hộp gốc nhưng còn tem nhãn thì có đủ điều kiện trả hàng không?",
+      "expanded": false,
+      "baseline": [
+        "[return#2]",
+        "[shipping#2]",
+        "[return#3]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[return#2]",
+        "[shipping#2]",
+        "[return#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A14",
+      "reference": "[return#2]",
+      "question": "Chi thu giay trong nha tren nen sach co tinh la da qua su dung khong?",
+      "expanded": false,
+      "baseline": [
+        "[return#2]",
+        "[warranty#1]",
+        "[shipping#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[return#2]",
+        "[warranty#1]",
+        "[shipping#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A15",
+      "reference": "[return#3]",
+      "question": "Nhắn hỗ trợ để đổi cỡ thì cần gửi những thông tin gì ngoài mã đơn?",
+      "expanded": false,
+      "baseline": [
+        "[return#1]",
+        "[shipping#2]",
+        "[warranty#2]"
+      ],
+      "baseline_rank": null,
+      "qe": [
+        "[return#1]",
+        "[shipping#2]",
+        "[warranty#2]"
+      ],
+      "qe_rank": null
+    },
+    {
+      "id": "A16",
+      "reference": "[return#3]",
+      "question": "Muon tra hang co can neu ly do va ten san pham khong?",
+      "expanded": false,
+      "baseline": [
+        "[return#3]",
+        "[return#1]",
+        "[faq#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[return#3]",
+        "[return#1]",
+        "[faq#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A17",
+      "reference": "[shipping#1]",
+      "question": "Gộp ba sản phẩm vào một đơn thì phí giao hàng tính mấy lần?",
+      "expanded": false,
+      "baseline": [
+        "[shipping#1]",
+        "[refund#3]",
+        "[shipping#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[shipping#1]",
+        "[refund#3]",
+        "[shipping#2]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A18",
+      "reference": "[shipping#1]",
+      "question": "Cuoc giao hang tieu chuan noi dia moi don la bao nhieu dong?",
+      "expanded": false,
+      "baseline": [
+        "[shipping#1]",
+        "[shipping#2]",
+        "[warranty#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[shipping#1]",
+        "[shipping#2]",
+        "[warranty#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A19",
+      "reference": "[shipping#2]",
+      "question": "Muốn nhờ kiểm tra tiến độ giao hàng thì phải cung cấp số điện thoại nào?",
+      "expanded": false,
+      "baseline": [
+        "[shipping#2]",
+        "[return#3]",
+        "[faq#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[shipping#2]",
+        "[return#3]",
+        "[faq#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A20",
+      "reference": "[shipping#2]",
+      "question": "Thu bay co tinh la ngay lam viec khi uoc tinh ngay giao hang khong?",
+      "expanded": false,
+      "baseline": [
+        "[refund#1]",
+        "[shipping#2]",
+        "[return#1]"
+      ],
+      "baseline_rank": 2,
+      "qe": [
+        "[refund#1]",
+        "[shipping#2]",
+        "[return#1]"
+      ],
+      "qe_rank": 2
+    },
+    {
+      "id": "A21",
+      "reference": "[warranty#1]",
+      "question": "Đế mòn tự nhiên sau một thời gian đi lại có thuộc phạm vi bảo hành không?",
+      "expanded": false,
+      "baseline": [
+        "[warranty#1]",
+        "[return#1]",
+        "[refund#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[warranty#1]",
+        "[return#1]",
+        "[refund#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A22",
+      "reference": "[warranty#1]",
+      "question": "Bung duong chi thi han bao loi san xuat tinh tu ngay nao?",
+      "expanded": false,
+      "baseline": [
+        "[warranty#1]",
+        "[return#1]",
+        "[refund#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[warranty#1]",
+        "[return#1]",
+        "[refund#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A23",
+      "reference": "[warranty#2]",
+      "question": "Gửi yêu cầu bảo hành có cần chụp ảnh chỗ lỗi hay mô tả là đủ?",
+      "expanded": false,
+      "baseline": [
+        "[warranty#2]",
+        "[warranty#1]",
+        "[return#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[warranty#2]",
+        "[warranty#1]",
+        "[return#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "A24",
+      "reference": "[warranty#2]",
+      "question": "Minh can dua thong tin gi cho nhan vien khi gui yeu cau bao hanh?",
+      "expanded": false,
+      "baseline": [
+        "[warranty#2]",
+        "[warranty#1]",
+        "[return#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[warranty#2]",
+        "[warranty#1]",
+        "[return#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "B01",
+      "reference": "[refund#2]",
+      "question": "Mình nhận tiền hoàn qua tài khoản khác với lúc mua được chứ?",
+      "expanded": true,
+      "baseline": [
+        "[refund#1]",
+        "[refund#2]",
+        "[return#3]"
+      ],
+      "baseline_rank": 2,
+      "qe": [
+        "[refund#2]",
+        "[refund#1]",
+        "[return#3]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "B02",
+      "reference": "[refund#2]",
+      "question": "Da thanh toan bang Visa, bay gio hoan tien theo cach nao?",
+      "expanded": true,
+      "baseline": [
+        "[refund#2]",
+        "[refund#1]",
+        "[return#3]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#2]",
+        "[return#3]",
+        "[refund#1]"
+      ],
+      "qe_rank": 1
+    },
+    {
+      "id": "B03",
+      "reference": "[refund#2]",
+      "question": "Tôi đã khóa thẻ rồi thì khoản hoàn sẽ được chuyển đi đâu?",
+      "expanded": false,
+      "baseline": [
+        "[refund#3]",
+        "[refund#1]",
+        "[return#2]"
+      ],
+      "baseline_rank": null,
+      "qe": [
+        "[refund#3]",
+        "[refund#1]",
+        "[return#2]"
+      ],
+      "qe_rank": null
+    },
+    {
+      "id": "B04",
+      "reference": "[refund#2]",
+      "question": "Shop tra lai tien theo kenh cu hay em tu chon noi nhan?",
+      "expanded": false,
+      "baseline": [
+        "[refund#1]",
+        "[faq#2]",
+        "[return#1]"
+      ],
+      "baseline_rank": null,
+      "qe": [
+        "[refund#1]",
+        "[faq#2]",
+        "[return#1]"
+      ],
+      "qe_rank": null
+    },
+    {
+      "id": "B05",
+      "reference": "[refund#1]",
+      "question": "Hoàn tiền qua thẻ tín dụng thì đợi mấy ngày làm việc sau khi duyệt?",
+      "expanded": true,
+      "baseline": [
+        "[refund#1]",
+        "[shipping#2]",
+        "[refund#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#2]",
+        "[refund#1]",
+        "[shipping#2]"
+      ],
+      "qe_rank": 2
+    },
+    {
+      "id": "B06",
+      "reference": "[refund#1]",
+      "question": "Tien hoan vao tai khoan mat bao lau ke tu ngay phe duyet?",
+      "expanded": true,
+      "baseline": [
+        "[refund#1]",
+        "[return#1]",
+        "[warranty#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#2]",
+        "[refund#1]",
+        "[return#1]"
+      ],
+      "qe_rank": 2
+    },
+    {
+      "id": "B07",
+      "reference": "[refund#3]",
+      "question": "Thanh toán bằng Mastercard, hoàn tiền do đổi ý thì có mất phí vận chuyển ban đầu không?",
+      "expanded": true,
+      "baseline": [
+        "[refund#3]",
+        "[refund#2]",
+        "[faq#1]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#2]",
+        "[refund#3]",
+        "[return#3]"
+      ],
+      "qe_rank": 2
+    },
+    {
+      "id": "B08",
+      "reference": "[refund#3]",
+      "question": "Toi chuyen khoan mua giay giam gia, shop hoan tien theo gia goc hay gia da tra?",
+      "expanded": true,
+      "baseline": [
+        "[refund#3]",
+        "[return#2]",
+        "[faq#2]"
+      ],
+      "baseline_rank": 1,
+      "qe": [
+        "[refund#2]",
+        "[refund#3]",
+        "[return#2]"
+      ],
+      "qe_rank": 2
+    }
+  ]
+}

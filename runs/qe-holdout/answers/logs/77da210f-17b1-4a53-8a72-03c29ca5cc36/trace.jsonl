@@ -1,0 +1,4 @@
+{"timestamp": "2026-12-19T09:38:55.944642+00:00", "run_id": "77da210f-17b1-4a53-8a72-03c29ca5cc36", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T09:38:55.946879+00:00", "run_id": "77da210f-17b1-4a53-8a72-03c29ca5cc36", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T09:38:55.947895+00:00", "run_id": "77da210f-17b1-4a53-8a72-03c29ca5cc36", "event": "injection_guard", "source": "policy_passage", "outcome": "allowed"}
+{"timestamp": "2026-12-19T09:38:55.947895+00:00", "run_id": "77da210f-17b1-4a53-8a72-03c29ca5cc36", "event": "policy_retrieval", "citation_ids": ["[refund#2]", "[refund#3]", "[return#3]"]}

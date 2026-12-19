@@ -1,0 +1,6 @@
+{"timestamp": "2026-12-18T15:58:49.419157+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "run_started"}
+{"timestamp": "2026-12-18T15:58:49.420256+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "injection_guard", "source": "customer_message", "outcome": "allowed"}
+{"timestamp": "2026-12-18T15:58:49.575986+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "intent_attempt", "attempt": 1, "outcome": "success"}
+{"timestamp": "2026-12-18T15:58:49.579262+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "memory", "action": "reused", "fact_count": 1}
+{"timestamp": "2026-12-18T15:58:49.590691+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "memory", "action": "saved", "fact_count": 2}
+{"timestamp": "2026-12-18T15:58:49.591694+00:00", "run_id": "9018d2ae-d681-4dbf-ac08-ba5a28b2164f", "event": "run_finished", "outcome": "success", "steps": 2}

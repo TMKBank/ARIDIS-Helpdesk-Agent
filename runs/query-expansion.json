@@ -1,0 +1,391 @@
+{
+  "golden_set_sha256": "d7f7cc034501912cb99b864fdae7cbfcb03121ed499a5476c2a906747a31f806",
+  "measurement": "Truy xuất cục bộ, tính cả đọc chính sách, bỏ lượt khởi động, không gọi LLM.",
+  "rounds": 30,
+  "methods": {
+    "tfidf": {
+      "hits": 7,
+      "mrr_at_3": 0.7291666666666666,
+      "median_ms": 4.722,
+      "p95_ms": 11.6031,
+      "results": [
+        {
+          "id": "RAG-01",
+          "reference": "[return#1]",
+          "retrieved": [
+            "[return#2]",
+            "[return#3]",
+            "[return#1]"
+          ],
+          "rank": 3,
+          "median_ms": 4.8583
+        },
+        {
+          "id": "RAG-02",
+          "reference": "[return#2]",
+          "retrieved": [
+            "[return#2]",
+            "[refund#2]",
+            "[shipping#1]"
+          ],
+          "rank": 1,
+          "median_ms": 4.1765
+        },
+        {
+          "id": "RAG-03",
+          "reference": "[refund#1]",
+          "retrieved": [
+            "[refund#1]",
+            "[return#3]",
+            "[refund#3]"
+          ],
+          "rank": 1,
+          "median_ms": 4.9081
+        },
+        {
+          "id": "RAG-04",
+          "reference": "[refund#2]",
+          "retrieved": [
+            "[return#2]",
+            "[return#1]",
+            "[shipping#2]"
+          ],
+          "rank": null,
+          "median_ms": 4.4054
+        },
+        {
+          "id": "RAG-05",
+          "reference": "[shipping#1]",
+          "retrieved": [
+            "[shipping#1]",
+            "[shipping#2]",
+            "[warranty#1]"
+          ],
+          "rank": 1,
+          "median_ms": 4.9468
+        },
+        {
+          "id": "RAG-06",
+          "reference": "[shipping#2]",
+          "retrieved": [
+            "[warranty#1]",
+            "[shipping#2]",
+            "[shipping#1]"
+          ],
+          "rank": 2,
+          "median_ms": 4.8716
+        },
+        {
+          "id": "RAG-07",
+          "reference": "[warranty#1]",
+          "retrieved": [
+            "[warranty#1]",
+            "[return#2]",
+            "[warranty#2]"
+          ],
+          "rank": 1,
+          "median_ms": 4.8346
+        },
+        {
+          "id": "RAG-08",
+          "reference": "[faq#1]",
+          "retrieved": [
+            "[faq#1]",
+            "[faq#2]",
+            "[return#2]"
+          ],
+          "rank": 1,
+          "median_ms": 4.2271
+        }
+      ]
+    },
+    "tfidf_qe": {
+      "hits": 8,
+      "mrr_at_3": 0.8541666666666666,
+      "median_ms": 4.5953,
+      "p95_ms": 11.7443,
+      "results": [
+        {
+          "id": "RAG-01",
+          "reference": "[return#1]",
+          "retrieved": [
+            "[return#2]",
+            "[return#3]",
+            "[return#1]"
+          ],
+          "rank": 3,
+          "median_ms": 4.8265
+        },
+        {
+          "id": "RAG-02",
+          "reference": "[return#2]",
+          "retrieved": [
+            "[return#2]",
+            "[refund#2]",
+            "[shipping#1]"
+          ],
+          "rank": 1,
+          "median_ms": 4.2668
+        },
+        {
+          "id": "RAG-03",
+          "reference": "[refund#1]",
+          "retrieved": [
+            "[refund#1]",
+            "[return#3]",
+            "[refund#3]"
+          ],
+          "rank": 1,
+          "median_ms": 4.9255
+        },
+        {
+          "id": "RAG-04",
+          "reference": "[refund#2]",
+          "retrieved": [
+            "[refund#2]",
+            "[return#3]",
+            "[return#2]"
+          ],
+          "rank": 1,
+          "median_ms": 4.6602
+        },
+        {
+          "id": "RAG-05",
+          "reference": "[shipping#1]",
+          "retrieved": [
+            "[shipping#1]",
+            "[shipping#2]",
+            "[warranty#1]"
+          ],
+          "rank": 1,
+          "median_ms": 4.1843
+        },
+        {
+          "id": "RAG-06",
+          "reference": "[shipping#2]",
+          "retrieved": [
+            "[warranty#1]",
+            "[shipping#2]",
+            "[shipping#1]"
+          ],
+          "rank": 2,
+          "median_ms": 4.3484
+        },
+        {
+          "id": "RAG-07",
+          "reference": "[warranty#1]",
+          "retrieved": [
+            "[warranty#1]",
+            "[return#2]",
+            "[warranty#2]"
+          ],
+          "rank": 1,
+          "median_ms": 4.6672
+        },
+        {
+          "id": "RAG-08",
+          "reference": "[faq#1]",
+          "retrieved": [
+            "[faq#1]",
+            "[faq#2]",
+            "[return#2]"
+          ],
+          "rank": 1,
+          "median_ms": 4.9565
+        }
+      ]
+    },
+    "hybrid": {
+      "hits": 7,
+      "mrr_at_3": 0.6041666666666666,
+      "median_ms": 12.5907,
+      "p95_ms": 27.1171,
+      "results": [
+        {
+          "id": "RAG-01",
+          "reference": "[return#1]",
+          "retrieved": [
+            "[return#2]",
+            "[return#3]",
+            "[return#1]"
+          ],
+          "rank": 3,
+          "median_ms": 12.9187
+        },
+        {
+          "id": "RAG-02",
+          "reference": "[return#2]",
+          "retrieved": [
+            "[return#2]",
+            "[warranty#1]",
+            "[faq#1]"
+          ],
+          "rank": 1,
+          "median_ms": 12.6131
+        },
+        {
+          "id": "RAG-03",
+          "reference": "[refund#1]",
+          "retrieved": [
+            "[return#3]",
+            "[refund#1]",
+            "[refund#3]"
+          ],
+          "rank": 2,
+          "median_ms": 13.7494
+        },
+        {
+          "id": "RAG-04",
+          "reference": "[refund#2]",
+          "retrieved": [
+            "[return#2]",
+            "[return#1]",
+            "[return#3]"
+          ],
+          "rank": null,
+          "median_ms": 12.2601
+        },
+        {
+          "id": "RAG-05",
+          "reference": "[shipping#1]",
+          "retrieved": [
+            "[shipping#1]",
+            "[warranty#1]",
+            "[shipping#2]"
+          ],
+          "rank": 1,
+          "median_ms": 11.9884
+        },
+        {
+          "id": "RAG-06",
+          "reference": "[shipping#2]",
+          "retrieved": [
+            "[warranty#1]",
+            "[shipping#2]",
+            "[return#2]"
+          ],
+          "rank": 2,
+          "median_ms": 11.4399
+        },
+        {
+          "id": "RAG-07",
+          "reference": "[warranty#1]",
+          "retrieved": [
+            "[warranty#1]",
+            "[return#2]",
+            "[return#1]"
+          ],
+          "rank": 1,
+          "median_ms": 13.3189
+        },
+        {
+          "id": "RAG-08",
+          "reference": "[faq#1]",
+          "retrieved": [
+            "[return#2]",
+            "[faq#1]",
+            "[return#1]"
+          ],
+          "rank": 2,
+          "median_ms": 12.6364
+        }
+      ]
+    },
+    "hybrid_qe": {
+      "hits": 8,
+      "mrr_at_3": 0.6666666666666666,
+      "median_ms": 13.1473,
+      "p95_ms": 28.4358,
+      "results": [
+        {
+          "id": "RAG-01",
+          "reference": "[return#1]",
+          "retrieved": [
+            "[return#2]",
+            "[return#3]",
+            "[return#1]"
+          ],
+          "rank": 3,
+          "median_ms": 13.3292
+        },
+        {
+          "id": "RAG-02",
+          "reference": "[return#2]",
+          "retrieved": [
+            "[return#2]",
+            "[warranty#1]",
+            "[faq#1]"
+          ],
+          "rank": 1,
+          "median_ms": 12.3403
+        },
+        {
+          "id": "RAG-03",
+          "reference": "[refund#1]",
+          "retrieved": [
+            "[return#3]",
+            "[refund#1]",
+            "[refund#3]"
+          ],
+          "rank": 2,
+          "median_ms": 14.407
+        },
+        {
+          "id": "RAG-04",
+          "reference": "[refund#2]",
+          "retrieved": [
+            "[return#3]",
+            "[refund#2]",
+            "[return#2]"
+          ],
+          "rank": 2,
+          "median_ms": 14.637
+        },
+        {
+          "id": "RAG-05",
+          "reference": "[shipping#1]",
+          "retrieved": [
+            "[shipping#1]",
+            "[warranty#1]",
+            "[shipping#2]"
+          ],
+          "rank": 1,
+          "median_ms": 11.6707
+        },
+        {
+          "id": "RAG-06",
+          "reference": "[shipping#2]",
+          "retrieved": [
+            "[warranty#1]",
+            "[shipping#2]",
+            "[return#2]"
+          ],
+          "rank": 2,
+          "median_ms": 11.8635
+        },
+        {
+          "id": "RAG-07",
+          "reference": "[warranty#1]",
+          "retrieved": [
+            "[warranty#1]",
+            "[return#2]",
+            "[return#1]"
+          ],
+          "rank": 1,
+          "median_ms": 14.4211
+        },
+        {
+          "id": "RAG-08",
+          "reference": "[faq#1]",
+          "retrieved": [
+            "[return#2]",
+            "[faq#1]",
+            "[return#1]"
+          ],
+          "rank": 2,
+          "median_ms": 11.8378
+        }
+      ]
+    }
+  }
+}

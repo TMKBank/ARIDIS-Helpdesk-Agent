@@ -1,0 +1,13 @@
+{
+  "run_id": "f4310001-2603-45d2-b4fc-a278f96ca55c",
+  "model": "Qwen-27B",
+  "id": "A08",
+  "reference": "[refund#2]",
+  "query": "Minh da tra bang vi dien tu, shop hoan tien vao dau vay? phương thức thanh toán",
+  "retrieved": [
+    "[refund#2]",
+    "[refund#1]",
+    "[return#3]"
+  ],
+  "answer": "Sau khi yêu cầu được phê duyệt, ARIDIS hoàn tiền qua phương thức thanh toán ban đầu của đơn hàng. [refund#2]\nNếu bạn không còn sử dụng được phương thức đó, hãy liên hệ bộ phận hỗ trợ để nhân viên kiểm tra thông tin thanh toán. [refund#2]"
+}

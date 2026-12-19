@@ -1,0 +1,13 @@
+{
+  "run_id": "a2da3fef-606d-486b-bf12-cb8c53c6d4e2",
+  "model": "Qwen-27B",
+  "id": "B05",
+  "reference": "[refund#1]",
+  "query": "Hoàn tiền qua thẻ tín dụng thì đợi mấy ngày làm việc sau khi duyệt?",
+  "retrieved": [
+    "[refund#1]",
+    "[shipping#2]",
+    "[refund#2]"
+  ],
+  "answer": null
+}

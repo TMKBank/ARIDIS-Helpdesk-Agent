@@ -1,0 +1,13 @@
+{
+  "run_id": "e02c902b-6e09-4a0d-9ca2-7985a62d63f7",
+  "model": "Qwen-27B",
+  "id": "B06",
+  "reference": "[refund#1]",
+  "query": "Tien hoan vao tai khoan mat bao lau ke tu ngay phe duyet?",
+  "retrieved": [
+    "[refund#1]",
+    "[return#1]",
+    "[warranty#1]"
+  ],
+  "answer": "Bạn có thể nhận được tiền hoàn trong vòng 5–10 ngày làm việc sau khi nhân viên ARIDIS phê duyệt. [refund#1]"
+}
