@@ -24,6 +24,7 @@ htmlcov/
 # Local scratch data. Reviewed eval artifacts in runs/ can be tracked.
 .local/
 *.log
+/runs/local/
 
 # OS files
 .DS_Store

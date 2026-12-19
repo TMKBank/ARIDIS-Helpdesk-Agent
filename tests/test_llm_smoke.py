@@ -5,7 +5,7 @@ import httpx
 import pytest
 from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAIError
 
-from src import llm_smoke
+from src import llm, llm_smoke
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def sdk(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     client.return_value.__enter__.return_value.chat.completions.create.return_value.choices = [
         MagicMock(message=MagicMock(content='{"ok":true}'))
     ]
-    monkeypatch.setattr(llm_smoke, "OpenAI", client)
+    monkeypatch.setattr(llm, "OpenAI", client)
     return client
 
 
@@ -47,15 +47,15 @@ def test_valid_json(settings, sdk, capsys):
 @pytest.mark.parametrize(
     ("contents", "message"),
     [
-        (None, "Create .env"),
-        (b"\xff", "Could not read .env"),
-        (b"HELPDESK_MODEL=mock-model\n", "Set API_KEY"),
-        (b"API_KEY=your-api-key\n", "Set API_KEY"),
-        (b"API_KEY=mock-only-key\n", "Set HELPDESK_MODEL"),
-        (b"API_KEY=mock-only-key\nHELPDESK_MODEL=your-model-id\n", "Set HELPDESK_MODEL"),
+        (None, "tạo tệp .env"),
+        (b"\xff", "Không đọc được tệp .env"),
+        (b"HELPDESK_MODEL=mock-model\n", "đặt khóa API"),
+        (b"API_KEY=your-api-key\n", "đặt khóa API"),
+        (b"API_KEY=mock-only-key\n", "đặt HELPDESK_MODEL"),
+        (b"API_KEY=mock-only-key\nHELPDESK_MODEL=your-model-id\n", "đặt HELPDESK_MODEL"),
         (
             b"API_KEY=mock-only-key\nHELPDESK_MODEL=mock-model\nAPI_BASE_URL=bad-url\n",
-            "Set API_BASE_URL",
+            "đặt API_BASE_URL",
         ),
     ],
 )
@@ -82,7 +82,7 @@ def test_invalid_model_output(settings, sdk, capsys, content):
     request.return_value.choices[0].message.content = content
 
     assert llm_smoke.main(settings) == 1
-    assert "valid JSON" in capsys.readouterr().err
+    assert "JSON hợp lệ" in capsys.readouterr().err
 
 
 def test_empty_provider_choices(settings, sdk, capsys):
@@ -90,12 +90,12 @@ def test_empty_provider_choices(settings, sdk, capsys):
     request.return_value.choices = []
 
     assert llm_smoke.main(settings) == 1
-    assert "valid JSON" in capsys.readouterr().err
+    assert "JSON hợp lệ" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
     ("status", "hint"),
-    [(401, "API_KEY"), (403, "API_KEY"), (404, "HELPDESK_MODEL"), (429, "quota"), (503, "availability")],
+    [(401, "API_KEY"), (403, "API_KEY"), (404, "HELPDESK_MODEL"), (429, "hạn mức"), (503, "trạng thái dịch vụ")],
 )
 def test_http_errors_hide_provider_body(settings, sdk, capsys, status, hint):
     request = sdk.return_value.__enter__.return_value.chat.completions.create
@@ -111,7 +111,7 @@ def test_http_errors_hide_provider_body(settings, sdk, capsys, status, hint):
 
 @pytest.mark.parametrize(
     ("error_type", "message"),
-    [(APITimeoutError, "timed out"), (APIConnectionError, "could not be reached")],
+    [(APITimeoutError, "quá thời gian chờ"), (APIConnectionError, "Không kết nối được")],
 )
 def test_connection_errors(settings, sdk, capsys, error_type, message):
     request = sdk.return_value.__enter__.return_value.chat.completions.create
@@ -126,5 +126,5 @@ def test_client_error_hides_exception_details(settings, sdk, capsys):
 
     assert llm_smoke.main(settings) == 1
     error = capsys.readouterr().err
-    assert "Check the provider configuration" in error
+    assert "kiểm tra cấu hình nhà cung cấp" in error
     assert "mock-only-key" not in error
