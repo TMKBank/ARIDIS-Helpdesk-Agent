@@ -1,0 +1,19 @@
+{
+  "variant": "baseline",
+  "k": 1,
+  "cases_sha256": "f3a468f2b831c609c4895a7217a463c06dc716bd6cd9fb3f8319087a2a5ab378",
+  "policy_sha256": {
+    "faq": "36986f86ea4d88504665cdf7eba340784ab5fc1aa9dc4a8eb1b7835f3f2f4438",
+    "refund": "2fb86e11cf2b86724074ba99786b61e60c3ee347e6ab27c3a2621927b3e8401c",
+    "return": "7e55e4615644e68b21748fb9ff9b173f2571a82cd538d0fddde61a55b6f98db8",
+    "shipping": "abd9f329509bab75fb4f306fd8285c85ec4e8e6b7597959f0bbf62667eabcd67",
+    "warranty": "6df46a925e38c7bacf762cf7f1fc9aa41229c35296e228b553470ecd62fac4dc"
+  },
+  "model": "Qwen-27B",
+  "prompt_sha256": {
+    "intent": "8fbf22dfdb5024051e9cbd9f5ed4cf1e99148a1e0a7ee1bb149e8afa10aad252",
+    "policy": "cc9160bfcc9355813b9412f1321e19feed9f34f78424fb73ef54aa2cbc8594eb"
+  },
+  "retriever": "TF-IDF + cosine similarity",
+  "top_k": 3
+}

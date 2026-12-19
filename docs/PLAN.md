@@ -52,7 +52,7 @@
 | Language scope | Vietnamese only for all customer and staff workflows, including optional features. |
 | Core objective | Deliver all eight required features, evaluations, README, and video, targeting 9/10 |
 | Stretch objective | Add a reviewer, human handoff, and MCP if time permits |
-| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–040 are verified. HD-041 is blocked on the submission commit. |
+| Plan status | HD-001 through HD-021 verified under the original requirements. HD-V01 through HD-V08 and HD-022–041 are verified. HD-042 is ready. |
 
 ### Implementation principles
 
@@ -431,7 +431,9 @@ Store configurations, results, traces, and audits separately in `runs/`. If the 
 | HD-040 | Check for secrets and sensitive data | P0 | 10 | 039 | Tracked files, Git history, traces, audits, and artifacts contain no real keys or personal data |
 | HD-041 | Verify a clean clone | P0 | 30 | 036–040 | Install dependencies, seed data, launch the CLI, and run a smoke evaluation using the README |
 
-HD-041 remains open. A clean clone of main at `ae403a1` lacked both `src/cli.py` and `eval/run.py`. A separate local clone of a temporary working-tree snapshot (`8896780`) passed installation on Python 3.12.16, pip check, API smoke, seeding, accented and unaccented CLI stock queries and 217 tests with a private pytest temp directory. The [live smoke run](../runs/hd-041-smoke/summary.json) passed 8/10. EV-03 step 2 skipped the expected lookup with a mismatched phone number. EV-06 step 1 returned insufficient evidence without a citation. All three injection trials passed with zero unauthorized writes overall. Repeat verification from the actual submission commit.
+HD-041 is complete on the local branch `codex/hd-041` at `daa5a95`. A fresh Git clone passed installation in a new Python 3.12.16 environment, pip check, API smoke, SQLite seeding, accented and unaccented CLI stock queries and 306 pytest tests using the README's private temp directory option. The [clean-clone Qwen-27B run](../runs/hd-041-clean/summary.json) with `--k 1 --variant baseline` passed 10/10 including EV-03, EV-06 and all three injection cases, with 16/16 valid citations and zero unauthorized writes. The clone stayed clean and the temporary environment file was removed.
+
+The [initial smoke run](../runs/hd-041-smoke/summary.json) passed 8/10 before fixes to order follow-ups and citation formatting. The separate [regression run](../runs/hd-041-regression/summary.json) passed 30/30. Local main at `ae403a1` lacks the application. Use the verified branch for submission.
 
 HD-036 is complete. The [README](../README.md) introduces the shop and its support workflows in Vietnamese. The Mermaid diagram follows the customer graph, CLI handoff and staff approval graph. All 11 links in the updated section resolved, the five node names matched the code, and all 217 pytest tests passed.
 
