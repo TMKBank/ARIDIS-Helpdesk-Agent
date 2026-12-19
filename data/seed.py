@@ -81,7 +81,7 @@ def seed_database(path: Path = DEFAULT_DATABASE, *, reset: bool = False) -> bool
     with open_database(path) as connection:
         connection.executescript("BEGIN IMMEDIATE;\n" + SCHEMA)
         if reset:
-            for table in ("order_items", "orders", "inventory", "products", "customers"):
+            for table in ("transactions", "order_items", "orders", "inventory", "products", "customers"):
                 connection.execute(f"DELETE FROM {table}")
         elif connection.execute(
             """

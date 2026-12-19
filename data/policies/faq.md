@@ -1,9 +1,9 @@
-# ARIDIS shoe sizing and stock FAQ
+# Câu hỏi thường gặp về cỡ giày và tồn kho tại ARIDIS
 
-## 1. Choosing a shoe size
+## 1. Cách chọn cỡ giày
 
-Stand on a sheet of paper in the socks you plan to wear. Mark your heel and longest toe, then measure the distance in centimetres. Measure both feet and use the longer measurement. Compare it with the EU size guide for the model you want. If the guide puts you between sizes, start with the larger size.
+Mang đôi tất bạn định đi cùng giày rồi đứng lên một tờ giấy. Đánh dấu gót chân và đầu ngón chân dài nhất, sau đó đo khoảng cách giữa hai điểm bằng xăng-ti-mét. Đo cả hai bàn chân và lấy số đo lớn hơn. Đối chiếu số đo với bảng cỡ EU của mẫu giày bạn muốn mua. Nếu số đo nằm giữa hai cỡ, hãy thử cỡ lớn hơn trước.
 
-## 2. Checking availability by size
+## 2. Kiểm tra tồn kho theo cỡ giày
 
-Tell ARIDIS support the model name or product code and the EU size you want. Availability varies by model and size. Support can check the current stock for that combination.
+Hãy cho bộ phận hỗ trợ ARIDIS biết tên mẫu hoặc mã sản phẩm và cỡ EU bạn muốn mua. Tồn kho thay đổi theo từng mẫu và từng cỡ. Bộ phận hỗ trợ có thể kiểm tra số lượng hiện có của mẫu và cỡ bạn chọn.

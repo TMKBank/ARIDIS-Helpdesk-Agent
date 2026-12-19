@@ -1,9 +1,9 @@
-# ARIDIS warranty
+# Chính sách bảo hành của ARIDIS
 
-## 1. Coverage period and defects
+## 1. Thời hạn và phạm vi bảo hành
 
-The ARIDIS warranty covers manufacturing defects reported within 90 calendar days of delivery. Examples include stitching that opens or a sole that separates during normal use because of a production defect. Normal wear, accidental damage, and damage from improper care are outside warranty coverage. Fit concerns and standard returns follow the [returns policy](return.md).
+ARIDIS bảo hành lỗi sản xuất được báo trong vòng 90 ngày kể từ ngày giao hàng, kể cả cuối tuần và ngày lễ. Ví dụ về lỗi sản xuất là bung đường chỉ hoặc bong đế khi sử dụng bình thường. Bảo hành không áp dụng cho hao mòn thông thường, hư hỏng do sự cố hoặc do bảo quản sai cách. Nếu giày không vừa hoặc bạn muốn trả hàng theo điều kiện thông thường, hãy xem [chính sách trả hàng](return.md).
 
-## 2. Submitting a warranty claim
+## 2. Cách gửi yêu cầu bảo hành
 
-Contact ARIDIS support with your order number, a description of the defect, and clear photos of the affected area. Staff review the claim and confirm the remedy. Any exchange or refund requires staff approval before processing.
+Khi liên hệ bộ phận hỗ trợ ARIDIS, hãy cung cấp mã đơn hàng, mô tả lỗi và ảnh chụp rõ phần bị lỗi. Nhân viên sẽ xem xét yêu cầu và xác nhận phương án xử lý. Mọi yêu cầu đổi hàng hoặc hoàn tiền đều cần được nhân viên phê duyệt trước khi xử lý.

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "Mình nhận giày rồi, còn bao lâu để xin đổi sang cỡ khác?",
+    "reference": "[return#1]"
+  },
+  {
+    "id": "RAG-02",
+    "question": "Minh lo mang giay ra ngoai mot lan, gio con tra duoc khong?",
+    "reference": "[return#2]"
+  },
+  {
+    "id": "RAG-03",
+    "question": "Yêu cầu hoàn tiền đã được duyệt, mấy ngày làm việc nữa mình nhận được tiền?",
+    "reference": "[refund#1]"
+  },
+  {
+    "id": "RAG-04",
+    "question": "Tien hoan co ve lai dung the minh da dung de tra don nay khong?",
+    "reference": "[refund#2]"
+  },
+  {
+    "id": "RAG-05",
+    "question": "Gửi hàng tiêu chuẩn trong Việt Nam thì shop tính bao nhiêu tiền?",
+    "reference": "[shipping#1]"
+  },
+  {
+    "id": "RAG-06",
+    "question": "Tu luc shop gui di thi giao thuong bao lau moi toi?",
+    "reference": "[shipping#2]"
+  },
+  {
+    "id": "RAG-07",
+    "question": "Giày bị bong đế khi đi bình thường thì có được bảo hành không?",
+    "reference": "[warranty#1]"
+  },
+  {
+    "id": "RAG-08",
+    "question": "Hai ban chan minh dai ngan khac nhau, vay chon co giay the nao?",
+    "reference": "[faq#1]"
+  }
+]

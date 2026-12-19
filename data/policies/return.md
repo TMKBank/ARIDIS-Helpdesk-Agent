@@ -1,13 +1,13 @@
-# ARIDIS returns and size exchanges
+# Chính sách trả hàng và đổi cỡ giày của ARIDIS
 
-## 1. Return and size-exchange window
+## 1. Thời hạn trả hàng và đổi cỡ giày
 
-Request a return or size exchange within 14 calendar days of delivery. The deadline is based on the date you submit the request. Size exchanges depend on availability of the replacement size. If that size is sold out, you can ask staff to review the item for a refund.
+Bạn cần gửi yêu cầu trả hàng hoặc đổi cỡ trong vòng 14 ngày kể từ ngày giao hàng, kể cả cuối tuần và ngày lễ. ARIDIS căn cứ vào ngày bạn gửi yêu cầu để xác định yêu cầu có đúng hạn hay không. Việc đổi cỡ phụ thuộc vào tồn kho của cỡ bạn muốn đổi. Nếu cỡ đó đã hết hàng, bạn có thể đề nghị nhân viên xem xét hoàn tiền cho sản phẩm.
 
-## 2. Item condition and worn shoes
+## 2. Điều kiện về tình trạng giày
 
-For a standard return or size exchange, shoes must be clean and unworn, with their original box, tags, and included accessories. Trying on shoes indoors on a clean surface is fine if they show no signs of wear. Shoes worn outdoors or showing wear are ineligible for a standard return or size exchange. A suspected manufacturing defect can be reviewed under the [warranty policy](warranty.md).
+Để trả hàng hoặc đổi cỡ theo chính sách thông thường, giày phải sạch, chưa qua sử dụng và còn đủ hộp gốc, tem nhãn cùng phụ kiện đi kèm. Bạn có thể thử giày trong nhà trên bề mặt sạch nếu giày không có dấu hiệu đã qua sử dụng. Giày đã mang ngoài trời hoặc có dấu hiệu đã qua sử dụng không đủ điều kiện trả hàng hoặc đổi cỡ theo chính sách thông thường. Nếu nghi ngờ giày có lỗi sản xuất, bạn có thể yêu cầu xem xét theo [chính sách bảo hành](warranty.md).
 
-## 3. Requesting a return or exchange
+## 3. Cách yêu cầu trả hàng hoặc đổi cỡ
 
-Contact ARIDIS support with your order number, the item, and the reason for your request. For a size exchange, include the size you want. Staff check eligibility and approve any exchange or refund before it is processed. For refund timing and payment methods, see the [refund policy](refund.md).
+Khi liên hệ bộ phận hỗ trợ ARIDIS, hãy cung cấp mã đơn hàng, sản phẩm và lý do yêu cầu. Nếu muốn đổi cỡ, hãy cho biết cỡ bạn muốn đổi sang. Nhân viên kiểm tra điều kiện và phê duyệt mọi yêu cầu đổi hàng hoặc hoàn tiền trước khi xử lý. Xem [chính sách hoàn tiền](refund.md) để biết thời gian và phương thức hoàn tiền.

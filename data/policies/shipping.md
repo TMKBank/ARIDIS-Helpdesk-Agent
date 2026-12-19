@@ -1,9 +1,9 @@
-# ARIDIS shipping
+# Chính sách giao hàng của ARIDIS
 
-## 1. Standard shipping fee
+## 1. Phí giao hàng tiêu chuẩn
 
-Standard delivery within Vietnam costs 30,000 VND per order. The fee applies once to the order, even if it contains more than one item.
+Phí giao hàng tiêu chuẩn trong nước là 30.000 đồng mỗi đơn hàng. Phí chỉ tính một lần cho mỗi đơn, kể cả khi đơn có nhiều sản phẩm.
 
-## 2. Estimated delivery time
+## 2. Thời gian giao hàng dự kiến
 
-Standard delivery usually takes 2–5 business days after dispatch. Business days are Monday through Friday, excluding public holidays. Check your order confirmation for shipment updates. ARIDIS support can check an individual order if you provide your order number and the phone number used at checkout.
+Giao hàng tiêu chuẩn thường mất 2–5 ngày làm việc kể từ khi đơn hàng được gửi đi. Ngày làm việc là từ thứ Hai đến thứ Sáu, trừ ngày nghỉ lễ. Bạn có thể xem thông tin cập nhật về giao hàng trong xác nhận đơn hàng. Bộ phận hỗ trợ ARIDIS có thể kiểm tra đơn hàng nếu bạn cung cấp mã đơn và số điện thoại đã dùng khi đặt hàng.
